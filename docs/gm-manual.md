@@ -41,7 +41,7 @@ Use **Manage Account** to open Morelord Core account management. Use **Refresh**
 
 ## Opening the encounter builder
 
-Open **Morelord Tools** in the scene controls and select the hydra button, **Morelord Encounters**, to open **Configure Encounter**. The button is visible to the GM only. Players with no other Morelord tools do not see the Morelord Tools control.
+Open **Token Controls** in the scene controls and select the hydra button, **Morelord Encounters**, to open **Configure Encounter**. The button is visible to the GM only.
 
 A script macro opens that same **Configure Encounter** window:
 

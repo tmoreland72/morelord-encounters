@@ -4,7 +4,7 @@ description: Install, configure, and use Morelord Encounters in a D&D 5e world.
 slug: morelord-encounters/gm-manual
 product: morelord-encounters
 audience: game-master
-version: 0.4.4
+version: 0.4.5
 foundry: 14
 order: 10
 ---
@@ -41,7 +41,7 @@ Use **Manage Account** to open Morelord Core account management. Use **Refresh**
 
 ## Opening the encounter builder
 
-Open **Morelord Tools** in the scene controls and select the hydra button, **Morelord Encounters**, to open **Configure Encounter**. The button is visible to the GM only. Players with no other Morelord tools do not see the Morelord Tools control.
+Open **Token Controls** in the scene controls and select the hydra button, **Morelord Encounters**, to open **Configure Encounter**. The button is visible to the GM only.
 
 A script macro opens that same **Configure Encounter** window:
 

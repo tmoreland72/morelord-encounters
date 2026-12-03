@@ -257,12 +257,12 @@ export function updateEncounterSourcePanels(form) {
   const footer = form.closest(".application")?.querySelector(".form-footer");
   for (const button of footer?.querySelectorAll("[data-morelord-action='save-encounter-defaults']") ?? []) {
     button.hidden = saved && !guided && !stories && !mass;
-    button.disabled = saved && !guided && !stories && !mass;
+    setDisabled(button, saved && !guided && !stories && !mass ? "Saved encounter uses its recorded configuration" : "");
   }
   const generate = footer?.querySelector("[data-action='generate']");
   if (generate) {
     generate.hidden = mass;
-    generate.disabled = !guided && !stories && !mass && saved && !form.querySelector("[name='savedEncounterId']:checked");
+    setDisabled(generate, !guided && !stories && !mass && saved && !form.querySelector("[name='savedEncounterId']:checked") ? "Choose a saved encounter" : "");
     (generate.querySelector("span") ?? generate).textContent = mass ? "Open Mass Combat" : stories ? "Open Encounter Stories" : localize(guided ? "GenerateSituation" : saved ? "GenerateCustom" : "Generate");
   }
 }

@@ -1,5 +1,12 @@
 # Morelord Encounters Changelog
 
+## 0.4.6
+
+### Improvements
+
+- Maintain Core-owned encounter-builder styling and control behavior.
+- Support validated release packaging exclusions and routine source cleanup.
+
 ## 0.4.5
 
 ### Fixed

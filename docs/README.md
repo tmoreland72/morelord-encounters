@@ -3,7 +3,7 @@ title: Morelord Encounters Documentation
 description: Build monster rosters and guided non-combat situations in Foundry VTT.
 slug: morelord-encounters
 product: morelord-encounters
-version: 0.4.5
+version: 0.4.6
 foundry: 14
 order: 0
 ---

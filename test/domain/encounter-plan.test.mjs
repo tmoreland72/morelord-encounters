@@ -34,3 +34,8 @@ test('wave bounds match the scheduler and cap each deployment at 200 creatures',
     const bad=structuredClone(plan);bad.base.waves[0][key]=value;assert.throws(()=>normalizeEncounterPlan(bad));
   }
 });
+
+test('saved wave roster references survive normalization without altering snapshot counts',()=>{
+ const plan=encounterPlan(encounter());plan.base.waves=[{...wave(plan.base.members),encounterId:'saved-roster'}];
+ const saved=normalizeEncounterPlan(plan);assert.equal(saved.base.waves[0].encounterId,'saved-roster');assert.equal(saved.base.waves[0].members[0].count,3);
+});

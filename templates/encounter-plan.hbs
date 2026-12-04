@@ -23,8 +23,9 @@
       <h3>Reinforcement Waves</h3>
       {{#each waves}}<article class="ml-surface ml-stack" data-wave-id="{{id}}">
         <label><span>Wave name</span><input name="name" value="{{name}}" maxlength="100" required></label>
-        <p>{{roster}}</p><div class="ml-grid" data-columns="auto">{{#each numbers}}{{{html}}}{{/each}}</div>
-        <div class="ml-actions"><button type="button" data-action="edit-wave-creatures" data-id="{{id}}">Edit Wave Creatures</button><button type="button" class="ml-icon-button" data-action="remove-wave" data-id="{{id}}" aria-label="Remove wave" data-tooltip="Remove wave"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></div>
+        <label><span>Saved encounter</span><select name="encounterId"><option value="">Choose a saved encounter</option>{{#each savedEncounters}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+        <p>{{roster}}</p><div class="ml-stack">{{#each numbers}}{{{html}}}{{/each}}</div>
+        <div class="ml-actions"><button type="button" class="ml-icon-button" data-action="remove-wave" data-id="{{id}}" aria-label="Remove wave" data-tooltip="Remove wave"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></div>
       </article>{{else}}<p class="ml-empty-state">No waves yet.</p>{{/each}}
       <div class="ml-actions"><button type="button" data-action="add-wave">Add Wave</button></div>
     </section>

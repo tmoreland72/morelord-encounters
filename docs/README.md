@@ -74,3 +74,5 @@ Start with [First session: deploy four Skeletons and ten Zombies](gm-manual.md#f
 ## Objectives and variants (next update after 0.4.6)
 
 Save an encounter first, then use **Edit Saved Encounter** on its Saved Encounters card to change its name, creatures, objectives, success/failure conditions, statuses, variants, and waves. **Save Changes** updates that existing encounter directly; **Cancel** discards the draft. Its roster includes **Encounter Plan** to review objectives and select variants. **Queue Waves** hands saved reinforcement definitions to the existing Mass Combat scheduler. See the [GM manual](gm-manual.md#encounter-objectives-and-variants-next-update) for every field, bounds, saving behavior, and examples.
+
+Reinforcement waves select **Saved encounter** rosters. In **Mass Combat → Load Encounter Waves**, choose **Saved Encounter** and **Variant**, then **Load Waves** to queue the defined schedule without duplicate entries. Place the starting roster separately.

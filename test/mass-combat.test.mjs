@@ -139,10 +139,14 @@ test('creature dropdowns exclude PCs and dead NPCs and default to the active mob
 
 test('wave actions stay in the existing Encounters panel without creating another window',async()=>{
   const f=fixture(),listeners=new Map();let closed=0;
+  const plan=encounterPlan({members:[{uuid:'Actor.npc',name:'Troop',count:2}]});
+  plan.base.waves=[{id:'relief',name:'Relief',members:structuredClone(plan.base.members),round:2,repeats:2,interval:3,multiplier:1}];
+  const variant=addPlanVariant(plan,'Night');variant.waves[0].members[0].count=7;
+  f.saved.getFlag=()=>({kind:'roster',members:plan.base.members,plan});game.journal.get=id=>id===f.saved.id?f.saved:null;
   const NativeFormData=globalThis.FormData;
   globalThis.FormData=class{constructor(form){return new Map(Object.entries(form.data));}};
   globalThis.canvas={ready:true,scene:f.scene};globalThis.Hooks={on:()=>1,off(){}};
-  const form={isConnected:true,data:{encounterId:'saved',round:'1',repeats:'1',interval:'1',multiplier:'1'},querySelector:()=>panel};
+  const form={isConnected:true,data:{encounterId:'saved',variantId:variant.id},querySelector:()=>panel};
   const panel={hidden:false,querySelectorAll:()=>[],querySelector:()=>null,contains:()=>true,closest:selector=>selector==='form'?form:null,addEventListener:(name,fn)=>listeners.set(name,fn)};
   foundry.applications={instances:new Map([['builder',{id:'morelord-encounters-configure',addEventListener(){},close(){closed++;}}]])};
   MorelordCore.ui.createCollapsibleSection=()=>{};
@@ -152,6 +156,14 @@ test('wave actions stay in the existing Encounters panel without creating anothe
     const button={dataset:{action:'mass-add'}};
     await listeners.get('click')({target:{closest:()=>button},preventDefault(){},stopImmediatePropagation(){}});
     assert.equal(f.state().waves.length,1);assert.equal(closed,0);
+    assert.equal(f.state().waves[0].members[0].count,7);assert.equal(f.state().waves[0].interval,3);
+    await listeners.get('click')({target:{closest:()=>button},preventDefault(){},stopImmediatePropagation(){}});
+    assert.equal(f.state().waves.length,1,'Loading the same variant twice cannot duplicate waves.');
+    form.data.variantId='';
+    await listeners.get('click')({target:{closest:()=>button},preventDefault(){},stopImmediatePropagation(){}});
+    assert.equal(f.state().waves.length,2);assert.equal(f.state().waves[1].members[0].count,2);
+    assert.ok(panel.innerHTML.includes('Load Waves'));assert.ok(panel.innerHTML.includes('Variant'));
+    assert.ok(!panel.innerHTML.includes('name="multiplier"'));
     assert.equal(await mountMassCombat(form),controller);
     assert.ok(panel.innerHTML.includes('Saved Encounter'));
     assert.ok(!panel.innerHTML.includes('Documentation'));

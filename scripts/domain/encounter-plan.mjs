@@ -26,7 +26,7 @@ function normalizeOption(option) {
     const roster = planMembers(wave.members);
     const multiplier = integer(wave.multiplier,'Wave multiplier',100);
     if (!roster.length || roster.reduce((sum,member)=>sum+member.count,0)*multiplier > 200) throw Error('A wave must contain 1–200 creatures after its multiplier.');
-    return {id:wave.id || id(),name:text(wave.name,'Wave name',100,true),members:roster,
+    return {id:wave.id || id(),name:text(wave.name,'Wave name',100,true),members:roster,...(wave.encounterId?{encounterId:text(wave.encounterId,'Saved encounter ID',100,true)}:{}),
       round:integer(wave.round,'Start round',10000),repeats:integer(wave.repeats,'Deployments',100),
       interval:integer(wave.interval,'Round interval',10000),multiplier};
   });

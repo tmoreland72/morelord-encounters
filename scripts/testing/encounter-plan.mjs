@@ -1,13 +1,14 @@
 import {assert} from '../../../morelord-core/scripts/testing/in-game.js';
 import {showRoster,configureEncounter} from '../apps/encounter-builder-dialog.mjs';
-import {getSavedEncounters} from '../services/saved-encounter-service.mjs';
+import {saveEncounter,getSavedEncounters} from '../services/saved-encounter-service.mjs';
 import {queueEncounterPlanWaves} from '../services/encounter-plan-service.mjs';
 import {waveStatus} from '../services/mass-combat-service.mjs';
 
 export async function verifyEncounterPlan({onRendered=async()=>{}}={}) {
   assert(game.world.id==='dev1'&&game.user.isGM,'Dev1 GM required.');
   const ID='morelord-encounters',name='Encounter plan regression '+foundry.utils.randomID();
-  let actor,partyActor,journal,scene,combat,controlCombat,rosterPromise,configurationPromise;
+  let actor,partyActor,journal,waveJournal,scene,combat,controlCombat,rosterPromise,configurationPromise;
+  const originalScene=canvas.scene;let viewedFixture=false;
   const lastSources=structuredClone(game.settings.get(ID,'lastEncounterSources'));
   const wait=async(fn,label)=>{for(let i=0;i<400;i++){const value=fn();if(value)return value;await new Promise(resolve=>setTimeout(resolve,40));}throw Error('Timed out: '+label);};
   const app=id=>foundry.applications.instances.get(id);
@@ -20,6 +21,9 @@ export async function verifyEncounterPlan({onRendered=async()=>{}}={}) {
       application.element.querySelector(selector).scrollIntoView({block:'center'});
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       assert(application.element.querySelector(selector).scrollWidth<=application.element.querySelector(selector).clientWidth+2,'Plan fields fit the window.');
+      for(const label of application.element.querySelectorAll('[data-wave-id] .ml-setting-row > span:first-child')){
+        const box=label.getBoundingClientRect();assert(box.width>=120&&box.height<80,'Wave number labels remain readable instead of wrapping vertically.');
+      }
       const footer=application.element.querySelector('.ml-form-footer');assert(footer&&getComputedStyle(footer).backgroundColor!=='rgba(0, 0, 0, 0)','Core footer remains opaque.');
       await onRendered(application,`${label}-${theme}-${width}`);
     }
@@ -62,6 +66,8 @@ export async function verifyEncounterPlan({onRendered=async()=>{}}={}) {
     fill('morelord-encounters-plan','[name="failure"]','The courier crosses the bridge.');
     click('morelord-encounters-plan','[data-action="add-wave"]');
     await wait(()=>app('morelord-encounters-plan').element.querySelector('[data-wave-id]'),'wave controls');
+    fill('morelord-encounters-plan','[data-wave-id] [name="encounterId"]',savedId);
+    await wait(()=>app('morelord-encounters-plan').draft.base.waves[0].members.length,'saved wave roster selected');
     const start=app('morelord-encounters-plan').element.querySelector('[name="round"]');
     assert(start.closest('.ml-stepper'),'Wave fields use Core number controls.');
     start.closest('.ml-stepper').querySelector('[data-ml-number-step="1"]').click();
@@ -76,13 +82,15 @@ export async function verifyEncounterPlan({onRendered=async()=>{}}={}) {
     await wait(()=>!editor.busy&&editor.draft.variants[0].members[0].count===5,'variant roster edit');
     assert(editor.draft.base.members[0].count===2,'Editing a variant preserves the base roster.');
     fill('morelord-encounters-plan','[data-objective-id] [name="name"]','Stop the courier');
-    editor.editCreatures=async members=>({members:members.map(member=>({...member,count:7}))});
-    click('morelord-encounters-plan','[data-action="edit-wave-creatures"]');
-    await wait(()=>!editor.busy&&editor.draft.variants[0].waves[0].members[0].count===7,'variant wave roster edit');
+    const waveSave=await saveEncounter('Reinforcement fixture '+name,{kind:'roster',members:[{uuid:actor.uuid,name:actor.name,img:actor.img,count:7}]});
+    waveJournal=game.journal.get(waveSave.id);await editor.render({force:true});
+    fill('morelord-encounters-plan','[data-wave-id] [name="encounterId"]',waveSave.id);
+    await wait(()=>editor.draft.variants[0].waves[0].members[0].count===7,'variant saved wave roster selected');
+    assert(editor.draft.variants[0].waves[0].encounterId===waveSave.id,'The selected saved roster ID is retained.');
     assert(editor.draft.base.waves[0].members[0].count===2,'Variant waves are independent.');
     const revisedName=name+' revised';
     fill('morelord-encounters-plan','[name="encounterName"]',revisedName);
-    await capture(editor,'saved-encounter-editor','[data-objective-id]');
+    await capture(editor,'saved-wave-controls','[data-wave-id]');
     click('morelord-encounters-plan','[data-action="save-plan"]');
     await wait(()=>!app('morelord-encounters-plan')?.rendered&&journal.name===revisedName,'changes saved directly');
     assert(encounter.plan?.variants[0].objectives[0].name==='Stop the courier'&&encounter.members[0].count===5,'Save Changes updates the saved encounter and its open roster.');
@@ -135,12 +143,30 @@ export async function verifyEncounterPlan({onRendered=async()=>{}}={}) {
     assert(waveStatus(scene).waves.length===1&&waveStatus(scene).waves[0].members[0].count===7,'Native Mass Combat queues the variant wave once, with its independent roster.');
     reopened.plan.activeVariantId=null;await queueEncounterPlanWaves(scene,reopened);
     assert(waveStatus(scene).waves.length===2&&waveStatus(scene).waves[1].members[0].count===2,'Base waves have a separate queue identity.');
+    await app('morelord-encounters-configure')?.close();await configurationPromise;
+    await scene.view();viewedFixture=true;
+    configurationPromise=configureEncounter({initial:{encounterSource:'mass'}});
+    await wait(()=>app('morelord-encounters-configure')?.element.querySelector('[name="variantId"]'),'Mass Combat saved plan controls');
+    fill('morelord-encounters-configure','[name="encounterId"]',savedId);
+    fill('morelord-encounters-configure','[name="variantId"]',variantId);
+    const mass=app('morelord-encounters-configure');
+    assert(mass.element.textContent.includes('7 creatures'),'Mass Combat previews the selected variant wave roster.');
+    click('morelord-encounters-configure','[data-action="mass-add"]');
+    await wait(()=>!mass.element.querySelector('[name="encounterId"]').disabled,'Mass Combat waves loaded');
+    assert(waveStatus(scene).waves.length===2,'Loading a previously queued variant in Mass Combat creates no duplicates.');
+    const section=mass.element.querySelector('[data-ml-section-key="encounters.mass.prepare"]');section.open=true;
+    await capture(mass,'mass-saved-plan','[name="variantId"]');
+    await mass.close();await configurationPromise;
+    if(originalScene)await originalScene.view();viewedFixture=false;
+
   } finally {
     for(const id of ['morelord-encounters-custom','morelord-encounters-plan-configure','morelord-encounters-configure','morelord-encounters-plan','morelord-encounters-save','morelord-encounters-roster'])await app(id)?.close();
     await rosterPromise;await configurationPromise;
     if(combat&&game.combats.has(combat.id))await combat.delete();
     if(controlCombat&&game.combats.has(controlCombat.id))await controlCombat.delete();
+    if(viewedFixture&&originalScene)await originalScene.view();
     if(scene&&game.scenes.has(scene.id))await scene.delete();
+    if(waveJournal&&game.journal.has(waveJournal.id))await waveJournal.delete();
     if(journal&&game.journal.has(journal.id))await journal.delete();
     if(actor)await actor.delete();
     if(partyActor)await partyActor.delete();

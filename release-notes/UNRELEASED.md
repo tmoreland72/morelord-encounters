@@ -7,3 +7,7 @@
 - Reuse Core cards, number controls, details, and footers with readable wide and narrow layouts.
 
 - Show saved-roster creature cards in the encounter editor, including reinforcement previews and Actor-sheet actions.
+
+- Add Reinforcement opens a separate form; only confirmed definitions appear as summary cards with Edit and Remove actions. Cancel leaves no placeholder.
+
+- Preserve the combat-sort wrapper chain for every comparison, fixing the libWrapper conflict warning with Monk’s Combat Details while retaining reinforcement marker priority.

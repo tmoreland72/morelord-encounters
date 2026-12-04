@@ -431,7 +431,7 @@ export function registerMassCombatHooks() {
         prototype[method]=function(...args){return callback.call(this,original.bind(this),...args);};
       }
     };
-    wrap('_sortCombatants',function(wrapped,a,b){return Number(Boolean(scheduleId(b)))-Number(Boolean(scheduleId(a))) || wrapped(a,b);},'MIXED');
+    wrap('_sortCombatants',function(wrapped,a,b){const result=wrapped(a,b);return Number(Boolean(scheduleId(b)))-Number(Boolean(scheduleId(a))) || result;},'WRAPPER');
     wrap('rollInitiative',function(wrapped,ids,...args){const requested=typeof ids==='string'?[ids]:ids;const filtered=requested.filter(id=>!scheduleId(this.combatants.find(c=>c.id===id)));return filtered.length?wrapped(filtered,...args):Promise.resolve(this);},'MIXED');
     for(const method of ['startCombat','nextRound','nextTurn']){
       wrap(method,async function(wrapped,...args){

@@ -73,6 +73,6 @@ Start with [First session: deploy four Skeletons and ten Zombies](gm-manual.md#f
 
 ## Saved encounter editing (next update after 0.4.6)
 
-Save an encounter, then use **Edit Saved Encounter** to change its name, **Notes**, starting creatures, and **Reinforcements**. **Save Changes** updates the existing record; **Cancel** discards the draft. Each reinforcement card selects a saved combat roster, **Arrival round**, and **Quantity (roster copies)**, with optional settings under **Repeat**.
+Save an encounter, then use **Edit Saved Encounter** to change its name, **Notes**, starting creatures, and **Reinforcements**. **Save Changes** updates the existing record; **Cancel** discards the draft. **Add Reinforcement** opens a separate form; confirming creates a summary card, while Cancel adds nothing. **Edit Reinforcement** reopens its settings. The form selects a saved combat roster, **Arrival round**, and **Quantity (roster copies)**, with optional settings under **Repeat**.
 
 In **Mass Combat → Reinforcements**, select **Saved Encounter** and click **Load Reinforcements** to queue the saved schedule without duplicate entries. Place starting creatures separately. Notes remain GM-only. See the [GM manual](gm-manual.md#saved-encounter-notes-and-reinforcements-next-update) for every field, bounds, examples, and existing-data behavior.

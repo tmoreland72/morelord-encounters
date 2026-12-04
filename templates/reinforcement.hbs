@@ -1,0 +1,14 @@
+<section class="ml-app ml-app-shell ml-stack">
+  <div class="ml-page-body ml-stack">
+    <h2>{{#if editing}}Edit Reinforcement{{else}}Add Reinforcement{{/if}}</h2>
+    <label><span>Saved encounter</span><select name="encounterId"><option value="">Choose a saved encounter</option>{{#each saved}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+    <div class="ml-encounters-option-monsters" data-creature-cards></div>
+    {{{arrival}}}{{{quantity}}}
+    <p><strong><span data-reinforcement-total>{{count}}</span> creatures per arrival</strong></p>
+    <details class="ml-details" {{#if repeating}}open{{/if}}><summary>Repeat</summary><div class="ml-details__body">
+      <label class="ml-setting-row"><input type="checkbox" name="repeatEnabled" {{#if repeating}}checked{{/if}}><span>Repeat this reinforcement</span></label>
+      {{#if repeating}}{{{repeats}}}{{{interval}}}{{/if}}
+    </div></details>
+  </div>
+  <footer class="ml-form-footer ml-page-footer"><button type="button" data-action="cancel">Cancel</button><button type="button" class="ml-button" data-tone="accent" data-action="save">{{#if editing}}Save Reinforcement{{else}}Add Reinforcement{{/if}}</button></footer>
+</section>

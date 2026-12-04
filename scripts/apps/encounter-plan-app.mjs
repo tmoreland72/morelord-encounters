@@ -1,7 +1,5 @@
+import {ReinforcementApp} from './reinforcement-app.mjs';
 import {encounterCreatureCard} from './encounter-creature-card.mjs';
-import {getSavedEncounters} from '../services/saved-encounter-service.mjs';
-import {waveRoster} from '../services/mass-combat-service.mjs';
-import {isEncounterUuidAllowed} from '../services/system-pack-access.mjs';
 import {encounterPlan,activePlanOption,normalizeEncounterPlan,planMembers} from '../domain/encounter-plan.mjs';
 import {getCoreApi} from '../core/core-api.mjs';
 
@@ -15,20 +13,15 @@ export class EncounterPlanApp extends HandlebarsApplicationMixin(ApplicationV2) 
     this.encounter=encounter;this.encounterName=encounter.name;this.notes=encounter.gmNotes??'';this.draft=encounterPlan(encounter);this.editCreatures=editCreatures;this.onSave=onSave;this.busy=false;
   }
   static DEFAULT_OPTIONS={id:'morelord-encounters-plan',classes:['ml-window','ml-encounters-module'],position:{width:800,height:800},window:{title:'Edit Saved Encounter',icon:'fa-solid fa-bullseye',resizable:true},actions:{
-    'edit-creatures':this.act,'add-wave':this.act,'remove-wave':this.act,'save-plan':this.act,'cancel-plan':this.act
+    'edit-creatures':this.act,'add-wave':this.act,'edit-wave':this.act,'remove-wave':this.act,'save-plan':this.act,'cancel-plan':this.act
   }};
   static PARTS={content:{template:'modules/morelord-encounters/templates/encounter-plan.hbs'}};
   async _prepareContext() {
     const selected=activePlanOption(this.draft);
-    const saved=getSavedEncounters().filter(entry=>entry.encounter.kind!=='guided'&&entry.encounter.members?.length);
-    const number=(wave,key,label,max)=>getCoreApi().ui.numberControl({name:key,label,value:wave[key],min:1,max,step:1});
     return {name:this.encounterName,notes:this.notes,guided:this.encounter.kind==='guided',
-      waves:selected.waves.map((wave,index)=>({...wave,title:`Reinforcement ${index+1}`,
-        creatureCount:wave.members.reduce((sum,member)=>sum+member.count,0)*wave.multiplier,repeating:wave.repeats>1,
-        savedEncounters:saved.map(entry=>({id:entry.id,name:entry.name,selected:entry.id===wave.encounterId})),
-        arrival:number(wave,'round','Arrival round',10000),quantity:number(wave,'multiplier','Quantity (roster copies)',100),
-        repeats:number(wave,'repeats','Total arrivals',100),interval:number(wave,'interval','Rounds between arrivals',10000)}))};
+      waves:selected.waves.map(wave=>({...wave,creatureCount:wave.members.reduce((sum,member)=>sum+member.count,0)*wave.multiplier,repeating:wave.repeats>1}))};
   }
+
   async _onRender(context,options) {
     await super._onRender(context,options);
     const core=getCoreApi();core.ui.applyPageLayout(this);core.ui.activateNumberControls(this.element);
@@ -42,28 +35,17 @@ export class EncounterPlanApp extends HandlebarsApplicationMixin(ApplicationV2) 
       const update=async()=>{
         if(input.name==='encounterName'){this.encounterName=input.value;return;}
         if(input.name==='gmNotes'){this.notes=input.value;return;}
-        const selected=activePlanOption(this.draft);
-        const wave=input.closest('[data-wave-id]');
-        const entry=wave?selected.waves.find(item=>item.id===wave.dataset.waveId):selected;
-        if(entry&&input.name==='repeatEnabled'){entry.repeats=input.checked?2:1;await this.render({force:true});return;}
-        if(entry&&wave&&input.name==='encounterId'){
-          const saved=getSavedEncounters().find(item=>item.id===input.value);
-          if(!saved||saved.encounter.kind==='guided')return;
-          const members=waveRoster(saved.encounter);
-          if(members.some(member=>!isEncounterUuidAllowed(member.uuid))){input.value=entry.encounterId??'';ui.notifications.error('A creature in this saved encounter is disabled in Configure Sources.');return;}
-          entry.encounterId=saved.id;entry.name=saved.name.slice(0,100);entry.members=structuredClone(members);await this.render({force:true});return;
-        }
-        if(entry)entry[input.name]=input.type==='number'?Number(input.value):input.value;
-        if(wave&&input.name==='multiplier')wave.querySelector('[data-reinforcement-total]').textContent=entry.members.reduce((sum,member)=>sum+member.count,0)*entry.multiplier;
+
       };
       if(input.tagName!=='SELECT')input.addEventListener('input',update);input.addEventListener('change',update);
     }
     for(const control of this.element.querySelectorAll('input,textarea,select,button')){
-      let reason=this.busy?'Wait for the creature picker to finish.':'';
+      let reason=this.busy?'Finish the open editor before continuing.':'';
       if(!reason&&['edit-creatures','add-wave'].includes(control.dataset.action)&&this.encounter.kind==='guided')reason='Creature rosters and waves belong to combat encounters.';
       if(reason)core.ui.setDisabled(control,reason);
     }
   }
+  async close(options){if(this.reinforcementEditor)await this.reinforcementEditor.close();await super.close(options);}
   static async act(event,target) {
     event.preventDefault();if(this.busy)return;
     const selected=activePlanOption(this.draft),action=target.dataset.action;
@@ -77,8 +59,14 @@ export class EncounterPlanApp extends HandlebarsApplicationMixin(ApplicationV2) 
         try{await this.onSave(normalizeEncounterPlan(this.draft),name,this.notes);}finally{this.busy=false;}
         await this.close();return;
       }
-      if(action==='add-wave'){
-        selected.waves.push({id:crypto.randomUUID(),name:'Reinforcements',members:[],round:1,repeats:1,interval:1,multiplier:1});
+      if(action==='add-wave'||action==='edit-wave'){
+        const existing=action==='edit-wave'?selected.waves.find(wave=>wave.id===target.dataset.id):null;
+        this.busy=true;await this.render({force:true});
+        this.reinforcementEditor=new ReinforcementApp(existing,{
+          onSave:wave=>{const index=selected.waves.findIndex(item=>item.id===wave.id);if(index<0)selected.waves.push(wave);else selected.waves[index]=wave;},
+          onClose:()=>{this.busy=false;this.reinforcementEditor=null;if(this.rendered)void this.render({force:true});}
+        });
+        await this.reinforcementEditor.render({force:true});return;
       }
       if(action==='remove-wave')selected.waves=selected.waves.filter(wave=>wave.id!==target.dataset.id);
       if(action==='edit-creatures'){

@@ -401,7 +401,7 @@ For example, Notes might read: “Use when the party returns to the ruined bridg
 
 ### Reinforcements
 
-The **Reinforcements** section is available for combat encounters. Click **Add Reinforcement** to add an arrival card. Each card is numbered and contains:
+The **Reinforcements** section is available for combat encounters. Click **Add Reinforcement** to open a separate definition form. No blank form or placeholder card is added to the encounter editor. Choose the roster and timing, then click **Add Reinforcement** in that form to add a summary card to the encounter draft. **Cancel** or closing the form adds nothing. Each existing card has **Edit Reinforcement**, which reopens the form; **Save Reinforcement** applies edits to that card and **Cancel** discards them. The form contains:
 
 | Field or action | Values and effect |
 | --- | --- |
@@ -412,7 +412,7 @@ The **Reinforcements** section is available for combat encounters. Click **Add R
 | **Repeat this reinforcement** | Off for a new card, so it arrives once. Checking starts at two total arrivals and reveals the timing fields below. Unchecking resets the total to one arrival. |
 | **Total arrivals** | When repeating, whole number 1–100; initial checked value 2. Includes the first arrival. |
 | **Rounds between arrivals** | When repeating, whole number 1–10,000; default 1. Interval between scheduled arrival rounds; 1 means every round. |
-| **Remove reinforcement** | Trash icon removes that card from the draft. Already scheduled arrivals remain in Mass Combat. |
+| **Remove reinforcement** | Trash icon on the summary card removes it from the draft. Already scheduled arrivals remain in Mass Combat. |
 
 For example, a saved roster of four Skeletons with Quantity 2 produces eight Skeletons per arrival. Arrival round 2, Total arrivals 3, and Rounds between arrivals 2 schedules eight creatures at rounds 2, 4, and 6.
 

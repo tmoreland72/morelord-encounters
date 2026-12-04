@@ -25,14 +25,14 @@ for(const withLibWrapper of [false,true])test(`combat wrappers preserve chaining
     }}:undefined;
     registerMassCombatHooks();registerMassCombatHooks();
     if(withLibWrapper){
-      assert.deepEqual(registrations.map(r=>[r.target.split('.').at(-1),r.type]),[['_sortCombatants','MIXED'],['rollInitiative','MIXED'],['startCombat','WRAPPER'],['nextRound','WRAPPER'],['nextTurn','WRAPPER']]);
+      assert.deepEqual(registrations.map(r=>[r.target.split('.').at(-1),r.type]),[['_sortCombatants','WRAPPER'],['rollInitiative','MIXED'],['startCombat','WRAPPER'],['nextRound','WRAPPER'],['nextTurn','WRAPPER']]);
       assert.ok(registrations.every(r=>r.id==='morelord-encounters' && r.target.startsWith('CONFIG.Combat.documentClass.prototype.')));
     }
     assert.ok(combat._sortCombatants(marker,normal)<0);
     assert.ok(combat._sortCombatants(normal,marker)>0);
     assert.equal(combat._sortCombatants(normal,{initiative:12}),5);
     assert.equal(combat._sortCombatants(marker,marker),0);
-    assert.deepEqual(calls,['sort','sort']);
+    assert.deepEqual(calls,['sort','sort','sort','sort'],'Every comparison must continue the wrapper chain, including scheduler markers.');
     calls.length=0;
     const options={messageMode:'gm'};
     assert.equal(await combat.rollInitiative(['marker'],options),combat);

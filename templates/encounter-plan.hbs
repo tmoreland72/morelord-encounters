@@ -9,16 +9,11 @@
     {{#unless guided}}<section class="ml-card ml-stack">
       <h3>Reinforcements</h3>
       {{#each waves}}<article class="ml-surface ml-stack" data-wave-id="{{id}}">
-        <div class="ml-section-heading" data-actions><h4>{{title}}</h4><button type="button" class="ml-icon-button" data-action="remove-wave" data-id="{{id}}" aria-label="Remove reinforcement" data-tooltip="Remove reinforcement"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></div>
-        <label><span>Saved encounter</span><select name="encounterId"><option value="">Choose a saved encounter</option>{{#each savedEncounters}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+        <h4>{{name}}</h4>
         <div class="ml-encounters-option-monsters" data-creature-cards data-creature-wave-id="{{id}}"></div>
-        {{{arrival}}}{{{quantity}}}
-        <p><strong><span data-reinforcement-total>{{creatureCount}}</span> creatures per arrival</strong></p>
-        <details class="ml-details" {{#if repeating}}open{{/if}}><summary>Repeat</summary><div class="ml-details__body">
-          <label class="ml-setting-row"><input type="checkbox" name="repeatEnabled" {{#if repeating}}checked{{/if}}><span>Repeat this reinforcement</span></label>
-          {{#if repeating}}{{{repeats}}}{{{interval}}}{{/if}}
-        </div></details>
-      </article>{{else}}<p class="ml-empty-state">No reinforcements. Only the starting creatures will be used.</p>{{/each}}
+        <p>Arrival round {{round}} · {{creatureCount}} creatures{{#if repeating}} · {{repeats}} arrivals, every {{interval}} rounds{{/if}}</p>
+        <div class="ml-actions"><button type="button" data-action="edit-wave" data-id="{{id}}">Edit Reinforcement</button><button type="button" class="ml-icon-button" data-action="remove-wave" data-id="{{id}}" aria-label="Remove reinforcement" data-tooltip="Remove reinforcement"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></div>
+      </article>{{else}}<p class="ml-empty-state">No reinforcements.</p>{{/each}}
       <div class="ml-actions"><button type="button" data-action="add-wave">Add Reinforcement</button></div>
     </section>{{/unless}}
   </div>

@@ -8,6 +8,7 @@ export async function verifyEncounterPlan({onRendered=async()=>{}}={}) {
   assert(game.world.id==='dev1'&&game.user.isGM,'Dev1 GM required.');
   const ID='morelord-encounters',name='Encounter plan regression '+foundry.utils.randomID();
   let actor,partyActor,journal,waveJournal,scene,combat,controlCombat,rosterPromise,configurationPromise;
+  const waveIds=[];
   const originalScene=canvas.scene;let viewedFixture=false;
   const lastSources=structuredClone(game.settings.get(ID,'lastEncounterSources'));
   const wait=async(fn,label)=>{for(let i=0;i<400;i++){const value=fn();if(value)return value;await new Promise(resolve=>setTimeout(resolve,40));}throw Error('Timed out: '+label);};
@@ -29,7 +30,7 @@ export async function verifyEncounterPlan({onRendered=async()=>{}}={}) {
     }
   };
   try {
-    actor=await Actor.create({name:name+' guard',type:'npc',ownership:{default:0}});
+    actor=await Actor.create({name:name+' guard',type:'npc',ownership:{default:0},system:{attributes:{hp:{value:20,max:20}}}});
     const player=MorelordCore.users.list().find(user=>!user.isGM);assert(player,'A non-ignored player account is required for the party fixture.');
     partyActor=await Actor.create({name:name+' traveler',type:'character',ownership:{default:0,[player.id]:3}});
     const encounter={name,kind:'roster',members:[{uuid:actor.uuid,name:actor.name,img:actor.img,count:2}]};
@@ -156,11 +157,22 @@ export async function verifyEncounterPlan({onRendered=async()=>{}}={}) {
     await wait(()=>app('morelord-encounters-configure')?.element.querySelector('[data-action="mass-add"]'),'Mass Combat reinforcement controls');
     fill('morelord-encounters-configure','[name="encounterId"]',savedId);
     const mass=app('morelord-encounters-configure');
+    assert(mass.element.querySelector(`[name="encounterId"] option[value="${waveSave.id}"]`),'Encounters without reinforcement definitions are selectable in Mass Combat.');
     assert(!mass.element.querySelector('[name="variantId"]'),'Mass Combat has no variant selector.');
     assert(mass.element.textContent.includes(notes.split('\n')[0]),'Mass Combat shows GM notes.');
     click('morelord-encounters-configure','[data-action="mass-add"]');
     await wait(()=>!mass.element.querySelector('[name="encounterId"]').disabled,'Mass Combat reinforcements loaded');
-    assert(waveStatus(scene).waves.length===1,'Mass Combat shares duplicate protection.');
+    assert(waveStatus(scene).waves.length===2,'Mass Combat adds the starting wave alongside the existing reinforcement.');
+    const starting=waveStatus(scene).waves.find(wave=>wave.planKey.endsWith(':starting-roster'));
+    assert(starting?.round===1&&starting.members[0].count===2,'The original encounter is a round-one wave.');
+    click('morelord-encounters-configure','[data-action="mass-add"]');
+    await wait(()=>!mass.element.querySelector('[name="encounterId"]').disabled,'repeat encounter load');
+    assert(waveStatus(scene).waves.length===2,'Reloading the encounter duplicates neither starting creatures nor reinforcements.');
+    waveIds.push(...waveStatus(scene).waves.map(wave=>wave.id));
+    await combat.startCombat();
+    assert(waveStatus(scene).waves.find(wave=>wave.id===starting.id).deployed===1,'Starting combat automatically deploys the starting roster.');
+    assert(scene.tokens.filter(token=>token.getFlag(ID,'massCombatWave')===starting.id).length===2,'Round one places the original two creatures without manual placement.');
+    assert(waveStatus(scene).waves.find(wave=>wave.id!==starting.id).deployed===0,'Later reinforcements remain scheduled.');
     const section=mass.element.querySelector('[data-ml-section-key="encounters.mass.prepare"]');section.open=true;
     await capture(mass,'mass-reinforcements','[name="encounterId"]');
     await mass.close();await configurationPromise;
@@ -174,6 +186,7 @@ export async function verifyEncounterPlan({onRendered=async()=>{}}={}) {
     if(scene&&game.scenes.has(scene.id))await scene.delete();
     if(waveJournal&&game.journal.has(waveJournal.id))await waveJournal.delete();
     if(journal&&game.journal.has(journal.id))await journal.delete();
+    for(const message of game.messages.filter(message=>message.speaker?.scene===scene?.id||waveIds.some(id=>String(message.getFlag(ID,'massCombatArrival')??'').startsWith(id+':'))))await message.delete();
     if(actor)await actor.delete();
     if(partyActor)await partyActor.delete();
     await game.settings.set(ID,'lastEncounterSources',lastSources);

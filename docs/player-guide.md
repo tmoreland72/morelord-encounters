@@ -42,4 +42,4 @@ Mass Combat is GM-only. Your GM can deploy saved encounter rosters on their own 
 
 ## Saved encounter notes and reinforcements (next update after 0.4.6)
 
-Saved encounter editing, Notes, and reinforcement preparation are GM-only. Notes are not posted to player chat or shared automatically. Creatures enter the scene through existing placement and native Mass Combat reinforcement workflows; player turns remain unchanged.
+Saved encounter editing, Notes, and reinforcement preparation are GM-only. Notes are not posted to player chat or shared automatically. Mass Combat can schedule an entire encounter: starting creatures arrive at round one and reinforcements follow later; player turns remain unchanged.

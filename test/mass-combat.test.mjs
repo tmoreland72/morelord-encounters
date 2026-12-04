@@ -155,11 +155,12 @@ test('wave actions stay in the existing Encounters panel without creating anothe
     controller=await mountMassCombat(form);
     const button={dataset:{action:'mass-add'}};
     await listeners.get('click')({target:{closest:()=>button},preventDefault(){},stopImmediatePropagation(){}});
-    assert.equal(f.state().waves.length,1);assert.equal(closed,0);
-    assert.equal(f.state().waves[0].members[0].count,7);assert.equal(f.state().waves[0].interval,3);
+    assert.equal(f.state().waves.length,2);assert.equal(closed,0);
+    assert.equal(f.state().waves[0].members[0].count,2);assert.equal(f.state().waves[0].round,1);
+    assert.equal(f.state().waves[1].members[0].count,7);assert.equal(f.state().waves[1].interval,3);
     await listeners.get('click')({target:{closest:()=>button},preventDefault(){},stopImmediatePropagation(){}});
-    assert.equal(f.state().waves.length,1,'Loading the same variant twice cannot duplicate waves.');
-    assert.ok(panel.innerHTML.includes('Load Reinforcements'));assert.ok(!panel.innerHTML.includes('name="variantId"'));
+    assert.equal(f.state().waves.length,2,'Loading the same variant twice cannot duplicate waves.');
+    assert.ok(panel.innerHTML.includes('Load Encounter'));assert.ok(!panel.innerHTML.includes('name="variantId"'));
     assert.ok(!panel.innerHTML.includes('name="multiplier"'));
     assert.equal(await mountMassCombat(form),controller);
     assert.ok(panel.innerHTML.includes('Saved Encounter'));
@@ -368,4 +369,26 @@ test('unpausing or adding a wave mid-round waits for the next round-start pass',
  await setWaveEnabled(f.scene,first.id,true);await addWave(f.scene,{encounterId:'saved'});
  await deployWaves(f.scene,{automatic:true,combatId:f.combat.id});assert.equal(f.count(),0);
  f.combat.round=2;await deployWaves(f.scene,{automatic:true,combatId:f.combat.id});assert.equal(f.count(),4);
+});
+
+
+test('loading an encounter schedules its starting roster at round one and reinforcements afterward',async()=>{
+ const f=fixture();const plan=encounterPlan({members:[{uuid:'Actor.npc',name:'Troop',count:2}]});
+ plan.base.waves=[{id:'relief',name:'Relief',members:[{uuid:'Actor.npc',name:'Troop',count:3}],round:3,repeats:1,interval:1,multiplier:1}];
+ f.saved.getFlag=()=>({kind:'roster',plan});game.journal.get=id=>id==='saved'?f.saved:null;
+ const encounter={name:'Battle',savedEncounterId:'saved',plan};
+ await queueEncounterPlanWaves(f.scene,encounter,{includeStartingRoster:true});await queueEncounterPlanWaves(f.scene,encounter,{includeStartingRoster:true});
+ assert.equal(f.state().waves.length,2);assert.deepEqual(f.state().waves.map(w=>w.round),[1,3]);
+ await deployWaves(f.scene);assert.equal(f.count(),2);assert.deepEqual(f.state().waves.map(w=>w.deployed),[1,0]);
+ f.combat.round=3;await deployWaves(f.scene);assert.equal(f.count(),5);
+});
+
+test('legacy saved encounters without a plan load a stable round-one wave without duplicates',async()=>{
+ const f=fixture();game.journal.get=id=>id==='saved'?f.saved:null;
+ const encounter={name:'Troops',savedEncounterId:'saved'};
+ await queueEncounterPlanWaves(f.scene,encounter,{includeStartingRoster:true});await queueEncounterPlanWaves(f.scene,encounter,{includeStartingRoster:true});
+ assert.equal(f.state().waves.length,1);assert.equal(f.state().waves[0].round,1);assert.equal(f.state().waves[0].members[0].count,2);
+ assert.equal(f.saved.getFlag().plan,undefined);
+ const plan=encounterPlan(f.saved.getFlag());f.saved.getFlag=()=>({kind:'roster',plan});
+ await queueEncounterPlanWaves(f.scene,encounter,{includeStartingRoster:true});assert.equal(f.state().waves.length,1,'Adding a plan to a legacy save retains the starting-wave identity.');
 });

@@ -11,3 +11,5 @@
 - Add Reinforcement opens a separate form; only confirmed definitions appear as summary cards with Edit and Remove actions. Cancel leaves no placeholder.
 
 - Preserve the combat-sort wrapper chain for every comparison, fixing the libWrapper conflict warning with Monk’s Combat Details while retaining reinforcement marker priority.
+
+- Mark saved encounter cards with a reinforcement-count badge when they contain reinforcement definitions.

@@ -1121,6 +1121,11 @@ function encounterOptionBody(option, monsters = null) {
     roster.textContent = localize("NoMonsters");
   }
   body.append(heading);
+  const reinforcementCount=savedRoster&&option.plan?activePlanOption(option.plan).waves.length:0;
+  if(reinforcementCount){
+    const badge=document.createElement('span');badge.className='ml-badge';badge.dataset.tone='info';badge.dataset.mlEncountersReinforcements='true';
+    badge.textContent=`${reinforcementCount} ${reinforcementCount===1?'reinforcement':'reinforcements'}`;body.append(badge);
+  }
   if (!savedRoster) body.append(description);
   body.append(roster);
   if (!option.published && !savedRoster) {

@@ -44,6 +44,8 @@ export async function verifyEncounterPlan({onRendered=async()=>{}}={}) {
     await journal.createEmbeddedDocuments('JournalEntryPage',[{name:'Existing GM notes',type:'text',text:{content:'<p>Keep this preparation.</p>'}}]);
     configurationPromise=configureEncounter({initial:{encounterSource:'saved',savedEncounterId:savedId}});
     await wait(()=>app('morelord-encounters-configure')?.element.querySelector(`[data-morelord-action="edit-saved-encounter"][data-saved-encounter-id="${savedId}"]`),'Saved Encounters edit action');
+    const emptyCard=app('morelord-encounters-configure').element.querySelector(`[data-saved-encounter-id="${savedId}"]`).closest('.ml-encounters-saved-option');
+    assert(!emptyCard.querySelector('[data-ml-encounters-reinforcements]'),'Saved encounters without reinforcements have no reinforcement badge.');
     click('morelord-encounters-configure',`[data-morelord-action="edit-saved-encounter"][data-saved-encounter-id="${savedId}"]`);
     await wait(()=>app('morelord-encounters-plan')?.rendered,'plan editor');
     assert(app('morelord-encounters-plan').element.querySelector('[data-creature-cards] .ml-monster-card'),'Starting creatures use the saved roster card component.');
@@ -116,6 +118,9 @@ export async function verifyEncounterPlan({onRendered=async()=>{}}={}) {
     await wait(()=>!app('morelord-encounters-plan')?.rendered&&journal.name===revisedName,'changes saved');
     assert(encounter.gmNotes===notes&&journal.getFlag(ID,'savedEncounter').gmNotes===notes,'Notes persist and update the open roster.');
     assert(encounter.savedEncounterId===savedId&&journal.pages.size===1,'Editing preserves the journal and its pages.');
+    const savedCard=app('morelord-encounters-configure').element.querySelector(`[data-saved-encounter-id="${savedId}"]`).closest('.ml-encounters-saved-option');
+    assert(savedCard.querySelector('[data-ml-encounters-reinforcements]')?.textContent==='1 reinforcement','Saving reinforcements immediately refreshes the saved-card badge.');
+    await capture(app('morelord-encounters-configure'),'saved-reinforcement-badge',`.ml-encounters-saved-option:has([data-saved-encounter-id="${savedId}"]) [data-ml-encounters-reinforcements]`);
     const stored=journal.getFlag(ID,'savedEncounter').plan.base.waves[0];
     assert(stored.encounterId===waveSave.id&&stored.members[0].count===7&&stored.repeats===3&&stored.interval===2,'Saved reinforcement keeps its source, quantity, and timing.');
     assert(app('morelord-encounters-roster').element.textContent.includes('<b>reinforcements</b>'),'Notes are displayed safely as plain text.');

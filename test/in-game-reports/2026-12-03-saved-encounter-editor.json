@@ -1,7 +1,7 @@
 {
   "suite": "morelord-core-smoke",
   "schemaVersion": 1,
-  "startedAt": "2026-12-04T04:57:19.355Z",
+  "startedAt": "2026-12-04T05:04:12.037Z",
   "environment": {
     "foundry": "14.371",
     "system": {
@@ -260,7 +260,7 @@
     {
       "id": "core.ignored-users-window",
       "status": "pass",
-      "durationMs": 14172
+      "durationMs": 14645
     },
     {
       "id": "morelord-encounters.monks-combat-details-sorting",
@@ -270,7 +270,7 @@
     {
       "id": "encounters.objectives-variants",
       "status": "pass",
-      "durationMs": 42389
+      "durationMs": 21474
     }
   ],
   "summary": {

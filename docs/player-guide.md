@@ -42,4 +42,4 @@ Mass Combat is GM-only. Your GM can deploy saved encounter rosters on their own 
 
 ## Encounter objectives and variants (next update after 0.4.6)
 
-Objectives, their success/failure conditions and status, named variants, and reinforcement preparation are GM-only. The GM can explain the encounter objective during play and record its outcome. Preparing or switching a variant does not expose the GM plan to players. Creatures enter the scene through the existing placement and native Mass Combat wave workflows.
+Editing saved encounters, objectives, their success/failure conditions and status, named variants, and reinforcement preparation are GM-only. The GM can explain the encounter objective during play and record its outcome. Preparing or switching a variant does not expose the GM plan to players. Creatures enter the scene through the existing placement and native Mass Combat wave workflows.

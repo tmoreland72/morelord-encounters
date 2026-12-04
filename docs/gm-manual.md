@@ -389,9 +389,9 @@ Combined attack and save: an imported item with one attack and an on-hit saving 
 
 These features are in development after version 0.4.6. They use Core's cards, forms, number controls, confirmation, and fixed form footer. All preparation is GM-only.
 
-The final roster or guided situation includes **Encounter Plan**. **Variant** selects **Base encounter** or a named alternative. Selecting an alternative restores that alternative's creature counts, objectives, and reinforcement waves. **Place Monsters** uses its selected roster. Already placed creatures and queued waves retain their existing scene state.
+Save a generated encounter before adding plans. In **Saved Encounters**, click **Edit Saved Encounter** on its card. A saved roster or guided situation includes **Encounter Plan**. **Variant** selects **Base encounter** or a named alternative. Selecting an alternative restores that alternative's creature counts, objectives, and reinforcement waves. **Place Monsters** uses its selected roster. Already placed creatures and queued waves retain their existing scene state.
 
-Click **Edit Plan** to open the plan editor. Work remains a draft until **Save Plan**; **Cancel** or closing discards the editor draft. **Save Plan** applies the draft to the open encounter. Then use **Save Encounter** to keep it for later. An unsaved-change notice identifies applied changes that have not been stored.
+**Edit Saved Encounter** opens the editor from either the saved card or its open roster. **Encounter name** starts with the saved name and accepts 1–200 characters after trimming. **Save Changes** directly updates the existing saved encounter, including a rename; no second save is needed and no duplicate is created. Existing journal pages and ownership remain intact. **Cancel** or closing discards the draft. Only one saved encounter editor opens at a time. The creature picker leaves the Saved Encounters list open, and saving refreshes its card and any open roster.
 
 ### Encounter Variants
 
@@ -415,7 +415,7 @@ Combat variants keep explicit creature counts. Review difficulty in the Custom E
 | **Objective** | A required title of 1–200 characters. |
 | **Success condition** | Optional plain text, up to 2,000 characters. |
 | **Failure condition** | Optional plain text, up to 2,000 characters. |
-| **Status** | **Pending**, **Succeeded**, or **Failed**. Set manually in the editor or in the roster's Encounter Plan. Status changes in the roster require Save Encounter to persist. |
+| **Status** | **Pending**, **Succeeded**, or **Failed**. Set manually in the saved editor and persist with **Save Changes**. The roster displays the saved status. |
 | **Remove objective** | Removes that objective from this draft. Other variants keep their copies. |
 
 For example, **Protect the bridge** might succeed when the party prevents the courier crossing through round three and fail if the courier reaches the far bank. Record **Succeeded** or **Failed** after resolving that fiction. Conditions are GM notes; they do not automatically award XP, treasure, or decide a combat outcome.
@@ -436,10 +436,10 @@ For example, **Protect the bridge** might succeed when the party prevents the co
 
 For example, Start round 2, Deployments 3, and Round interval 2 schedules arrivals at rounds 2, 4, and 6. Choose an upcoming round if combat is already underway. The scheduler uses its existing native initiative slots, controller ownership, pause controls, and interrupted-deployment recovery.
 
-Queue Waves is safe to retry: the same saved plan, variant, and wave has one queue identity. Base waves and alternative waves have separate identities. Queued creature counts and schedules are snapshots; edit or remove their entries in Mass Combat when changing an existing schedule. To queue an edited definition again, remove the previous queued entry first. Saving under a new encounter name creates an independent copy with its own queue identity.
+Queue Waves is safe to retry: the same saved plan, variant, and wave has one queue identity. Base waves and alternative waves have separate identities. Queued creature counts and schedules are snapshots; edit or remove their entries in Mass Combat when changing an existing schedule. To queue an edited definition again, remove the previous queued entry first. Renaming with **Save Changes** preserves queue identities. Using the roster's **Save Encounter** action with a different name creates an independent copy with its own queue identity.
 
 Mass Combat's existing saved-roster selector uses the encounter's last saved active roster. Queue Waves schedules that plan's reinforcement definitions separately. Neither action silently schedules both the starting roster and all reinforcements.
 
 ### Saving and existing encounters
 
-New encounters still save to private world journals. After opening a saved encounter, Save Encounter with the same name updates that journal's encounter flag, keeping its ID, existing pages, and ownership. A different name creates a separate copy. Saving retains the base plan, all named variants, objective conditions/statuses, and wave definitions. Old saved rosters remain readable; their existing creature counts are kept and a plan begins empty until edited. No migration rewrites existing journals or scene schedules.
+New encounters save to private world journals using **Save Encounter**. Thereafter, **Edit Saved Encounter** and **Save Changes** update that same journal, including when renaming it. The roster's separate **Save Encounter** action still updates the existing journal for the same name or creates a copy for a different name. Saving retains the base plan, all named variants, objective conditions/statuses, and wave definitions. Old saved rosters remain readable; their existing creature counts are kept and a plan begins empty until edited. No migration rewrites existing journals or scene schedules.

@@ -4,6 +4,7 @@ import {
   configureEncounter,
   placeMonstersFromButton,
   deleteSavedEncounterFromButton,
+  editSavedEncounterFromButton,
   rerollCreatureFromButton,
   saveEncounterDefaultsFromButton,
   saveEncounterFromButton,
@@ -58,6 +59,10 @@ document.addEventListener("click", event => {
     return;
   }
   if (!target) return;
+  if(target.dataset.morelordAction==='edit-saved-encounter'){
+    event.preventDefault();event.stopPropagation();
+    try{editSavedEncounterFromButton(target);}catch(error){ui.notifications.error(error.message);}return;
+  }
   if(target.dataset.morelordAction?.startsWith('plan-')){
     event.preventDefault();event.stopPropagation();
     void handleEncounterPlanAction(target).catch(error=>ui.notifications.error(error.message));return;

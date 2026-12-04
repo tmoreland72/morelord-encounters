@@ -11,7 +11,10 @@ import {
   updateCustomEncounterFilter,
   updateCustomEncounterFromButton,
   updateEncounterSourcePanels,
-  updateGuidedEncounterFromInput
+  updateGuidedEncounterFromInput,
+  handleEncounterPlanAction,
+  updateEncounterPlanField,
+  refreshEncounterPlanQueueControls
 } from "./apps/encounter-builder-dialog.mjs";
 import { publishEncounterApi } from "./core/module-api.mjs";
 import { addMorelordTool } from "./core/scene-tool.mjs";
@@ -25,6 +28,7 @@ Hooks.once("init", () => {
   registerSettings();
   registerConfigureSourcesRefresh(globalThis.Hooks, refreshOpenEncounterLists);
 });
+for(const hook of ['createCombat','updateCombat','deleteCombat','createCombatant','deleteCombatant','canvasReady'])Hooks.on(hook,refreshEncounterPlanQueueControls);
 
 document.addEventListener("click", event => {
   const generate = event.target.closest?.('#morelord-encounters-configure [data-action="generate"]');
@@ -54,6 +58,10 @@ document.addEventListener("click", event => {
     return;
   }
   if (!target) return;
+  if(target.dataset.morelordAction?.startsWith('plan-')){
+    event.preventDefault();event.stopPropagation();
+    void handleEncounterPlanAction(target).catch(error=>ui.notifications.error(error.message));return;
+  }
   if (target.dataset.morelordAction === "place-encounter-monsters") {
     event.preventDefault();
     event.stopPropagation();
@@ -124,6 +132,8 @@ document.addEventListener("click", event => {
 }, true);
 
 document.addEventListener("change", event => {
+  const planField=event.target.closest?.('[data-plan-field]');
+  if(planField){try{updateEncounterPlanField(planField);}catch(error){ui.notifications.error(error.message);}return;}
   const selector = event.target.closest?.("[name='encounterSource'], [name='encounterMode'], [name='savedEncounterId']");
   if (!selector) return;
   const form = selector.closest(".ml-encounters-source-form");

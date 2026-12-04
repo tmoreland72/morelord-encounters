@@ -383,3 +383,63 @@ Use the matching updated Morelord Core build; Game Master is optional. Waves req
 
 
 Combined attack and save: an imported item with one attack and an on-hit saving throw appears once in **Attack**. Resolve rolls attacks first and rolls the attached native save only on hits. A save with no damage is valid; it reports passed/failed saves without adding damage. First-hit-per-turn text limits the rider to one save per target in that batch. Non-damage effects (including contamination) remain GM-controlled. Keep a creature type’s full attack sequence in one batch; splitting it into batches repeats that first-hit limit. An unambiguous Multiattack description naming/linking that weapon supplies **Attacks per troop** automatically (for example, two blasts defaults to 2). Check or edit this field for optional attacks, replacements, and mixed-weapon routines; resolve different weapons in separate batches. Attached saving throws count toward the 500-roll limit and share the attack’s preview/application.
+
+
+## Encounter objectives and variants (next update)
+
+These features are in development after version 0.4.6. They use Core's cards, forms, number controls, confirmation, and fixed form footer. All preparation is GM-only.
+
+The final roster or guided situation includes **Encounter Plan**. **Variant** selects **Base encounter** or a named alternative. Selecting an alternative restores that alternative's creature counts, objectives, and reinforcement waves. **Place Monsters** uses its selected roster. Already placed creatures and queued waves retain their existing scene state.
+
+Click **Edit Plan** to open the plan editor. Work remains a draft until **Save Plan**; **Cancel** or closing discards the editor draft. **Save Plan** applies the draft to the open encounter. Then use **Save Encounter** to keep it for later. An unsaved-change notice identifies applied changes that have not been stored.
+
+### Encounter Variants
+
+| Field or action | Values and effect |
+| --- | --- |
+| **Variant** | Starts on the current selection. **Base encounter** is always available. Switching preserves each draft's edits independently. |
+| **New variant name** | A unique name of 1–100 characters after trimming surrounding whitespace. Names are compared without case. |
+| **Create Variant** | Copies the currently selected roster, objectives and their statuses, and waves into an independent named alternative. |
+| **Variant name** | Shown for an alternative; accepts 1–100 characters and must remain unique. |
+| **Delete variant** | Requires Core confirmation, removes the selected alternative from the draft, and returns to Base. Base cannot be deleted. Cancelling the editor also discards a confirmed draft deletion. |
+| **Creatures** | Shows the selected creature names and quantities. |
+| **Edit Creatures** | Opens the existing Custom Encounters workflow, seeded with this roster and available source/party selections. Choose sources and party as needed, edit creatures, and generate the custom roster to return it to this draft. Cancelling that picker retains the original roster. Configure Sources remains the primary filter. |
+
+Combat variants keep explicit creature counts. Review difficulty in the Custom Encounters picker with the current party when changing a roster; the saved-roster view shows the resulting counts. Guided situations retain their narrative; their creature and wave editing actions are disabled because they are non-combat situations.
+
+### Encounter Objectives
+
+| Field or action | Values and effect |
+| --- | --- |
+| **Add Objective** | Adds **New objective** to the selected draft, initially **Pending**. |
+| **Objective** | A required title of 1–200 characters. |
+| **Success condition** | Optional plain text, up to 2,000 characters. |
+| **Failure condition** | Optional plain text, up to 2,000 characters. |
+| **Status** | **Pending**, **Succeeded**, or **Failed**. Set manually in the editor or in the roster's Encounter Plan. Status changes in the roster require Save Encounter to persist. |
+| **Remove objective** | Removes that objective from this draft. Other variants keep their copies. |
+
+For example, **Protect the bridge** might succeed when the party prevents the courier crossing through round three and fail if the courier reaches the far bank. Record **Succeeded** or **Failed** after resolving that fiction. Conditions are GM notes; they do not automatically award XP, treasure, or decide a combat outcome.
+
+### Reinforcement Waves
+
+**Add Wave** copies the selected combat roster into a wave named **Reinforcements**. At least one creature must be in the roster. **Edit Wave Creatures** opens the same Custom Encounters picker for that wave alone. Wave rosters are independent of the main roster after copying.
+
+| Field or action | Values and default |
+| --- | --- |
+| **Wave name** | Required, 1–100 characters; starts at **Reinforcements**. |
+| **Start round** | Whole number 1–10,000; default 1. Native combat round when the first deployment is due. |
+| **Deployments** | Whole number 1–100; default 1. Number of arrivals. |
+| **Round interval** | Whole number 1–10,000; default 1. Gap in combat rounds between arrivals. An interval of 1 means every round; Mass Combat shows this as zero skipped rounds. |
+| **Creature multiplier** | Whole number 1–100; default 1. Applied to each member's count for every deployment. Each deployment must contain 1–200 creatures after multiplication. |
+| **Remove wave** | Removes the wave from this draft. Already queued snapshots remain in Mass Combat. |
+| **Queue Waves** | Appears on the roster when the selected option has waves. Save the encounter changes, view a scene, and create/select its combat first. Queues this option's waves through the existing Mass Combat scheduler. |
+
+For example, Start round 2, Deployments 3, and Round interval 2 schedules arrivals at rounds 2, 4, and 6. Choose an upcoming round if combat is already underway. The scheduler uses its existing native initiative slots, controller ownership, pause controls, and interrupted-deployment recovery.
+
+Queue Waves is safe to retry: the same saved plan, variant, and wave has one queue identity. Base waves and alternative waves have separate identities. Queued creature counts and schedules are snapshots; edit or remove their entries in Mass Combat when changing an existing schedule. To queue an edited definition again, remove the previous queued entry first. Saving under a new encounter name creates an independent copy with its own queue identity.
+
+Mass Combat's existing saved-roster selector uses the encounter's last saved active roster. Queue Waves schedules that plan's reinforcement definitions separately. Neither action silently schedules both the starting roster and all reinforcements.
+
+### Saving and existing encounters
+
+New encounters still save to private world journals. After opening a saved encounter, Save Encounter with the same name updates that journal's encounter flag, keeping its ID, existing pages, and ownership. A different name creates a separate copy. Saving retains the base plan, all named variants, objective conditions/statuses, and wave definitions. Old saved rosters remain readable; their existing creature counts are kept and a plan begins empty until edited. No migration rewrites existing journals or scene schedules.

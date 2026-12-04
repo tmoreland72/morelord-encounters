@@ -2,6 +2,19 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Dnd5eMonsterCatalogService } from "../../scripts/services/dnd5e-monster-catalog-service.mjs";
 
+test('saved world rosters recover current monster statistics without bypassing Configure Sources',async()=>{
+  globalThis.game={modules:new Map()};
+  const actor={type:'npc',name:'Veteran',img:'guard.webp',system:{details:{cr:3,xp:{value:700},type:{value:'humanoid'}},attributes:{ac:{value:17},hp:{max:58}}}};
+  globalThis.fromUuid=async()=>actor;
+  const member={uuid:'Actor.guard',name:'Old name',count:2};
+  const service=new Dnd5eMonsterCatalogService();
+  const [hydrated]=await service.hydrateRosterMembers([member],[]);
+  assert.equal(hydrated.name,'Veteran');assert.equal(hydrated.xp,700);assert.equal(hydrated.hp,58);assert.equal(hydrated.count,2);
+  assert.equal(member.name,'Old name');
+  const original=MorelordCore.sources.isUuidAllowed;MorelordCore.sources.isUuidAllowed=()=>false;
+  try{await assert.rejects(service.hydrateRosterMembers([member],[]),/Configure Sources/);}finally{MorelordCore.sources.isUuidAllowed=original;}
+});
+
 globalThis.MorelordCore = { sources: { resolveBookLabel: ({ book = "", pack = null }) => {
   const configured = globalThis.CONFIG?.DND5E?.sourceBooks?.[book]
     ?? globalThis.game?.system?.config?.sourceBooks?.[book];

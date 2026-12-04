@@ -69,3 +69,8 @@ Encounter Stories uses a left-aligned **+ Create a Story** toolbar and top-right
 The fourth encounter type, **Mass Combat**, embeds its controls in Encounters and schedules saved combat rosters as repeated waves and provides group attack previews and explicit damage application. See [Mass Combat](gm-manual.md#mass-combat) for every field and action. Mass Combat is an alpha feature and requires Morelord Core 0.9.4 or later.
 
 Start with [First session: deploy four Skeletons and ten Zombies](gm-manual.md#first-session-deploy-four-skeletons-and-ten-zombies) to save a roster, schedule three waves, and resolve a group attack. The same manual contains [deployment field reference](gm-manual.md#wave-fields-and-actions) and [attack controls](gm-manual.md#attack-fields-and-actions).
+
+
+## Objectives and variants (next update after 0.4.6)
+
+The final roster includes **Encounter Plan** with editable objectives and success/failure conditions, manual objective statuses, and named variants with independent creature rosters and reinforcement waves. Use **Edit Plan**, **Save Plan**, then **Save Encounter**. **Queue Waves** hands saved reinforcement definitions to the existing Mass Combat scheduler. See the [GM manual](gm-manual.md#encounter-objectives-and-variants-next-update) for every field, bounds, saving behavior, and examples.

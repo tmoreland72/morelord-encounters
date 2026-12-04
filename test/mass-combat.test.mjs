@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWave, dueWaves, addWave, deployWaves, setAutomatic, setWaveEnabled, waveStatus, registerMassCombatHooks, creatureGroups, defaultAttackerGroup, synchronizeMobTurns, synchronizeAttackerTurn, attackGroups, attackTargets, waveInputFromForm } from '../scripts/services/mass-combat-service.mjs';
 import { mountMassCombat } from '../scripts/apps/mass-combat-dialog.mjs';
+import {queueEncounterPlanWaves} from '../scripts/services/encounter-plan-service.mjs';
+import {encounterPlan,addPlanVariant} from '../scripts/domain/encounter-plan.mjs';
 
 test('wave input accepts saved encounters and rejects invalid schedule bounds', () => {
   assert.deepEqual(validateWave({encounterId:'saved',round:'2',repeats:'3',interval:'2',multiplier:'4'}), {encounterId:'saved',round:2,repeats:3,interval:2,multiplier:4});
@@ -36,6 +38,23 @@ function fixture() {
   globalThis.fromUuid=async()=>actor;
   return {scene,combat,saved,actor,tokens,combatants,count:()=>[...tokens.values()].filter(t=>!t.flags?.['morelord-encounters']?.massCombatScheduler).length,state:()=>state,initiativeRolls:()=>initiativeRolls,interrupt:()=>{fail=true;}};
 }
+
+test('planned wave snapshots queue once per variant and retain their own roster after source edits',async()=>{
+  const f=fixture();
+  const plan=encounterPlan({members:[{uuid:'Actor.npc',name:'Troop',count:2}]});
+  plan.base.waves=[{id:'wave',name:'Relief',members:[{uuid:'Actor.npc',name:'Troop',count:3}],round:2,repeats:1,interval:1,multiplier:1}];
+  const variant=addPlanVariant(plan,'More relief');variant.waves[0].members[0].count=4;
+  const saved={plan};game.journal=new Map([['plan',{getFlag:()=>saved}]]);
+  const encounter={name:'Bridge',savedEncounterId:'plan',plan};
+  await queueEncounterPlanWaves(f.scene,encounter);await queueEncounterPlanWaves(f.scene,encounter);
+  assert.equal(f.state().waves.length,1);assert.equal(f.state().waves[0].members[0].count,4);
+  encounter.plan.activeVariantId=null;await queueEncounterPlanWaves(f.scene,encounter);
+  assert.equal(f.state().waves.length,2);assert.equal(f.state().waves[1].members[0].count,3);
+  saved.plan.base.waves[0].members[0].count=9;assert.equal(f.state().waves[1].members[0].count,3);
+  encounter.planDirty=true;await assert.rejects(queueEncounterPlanWaves(f.scene,encounter),/Save encounter/);
+  encounter.planDirty=false;MorelordCore.sources={isUuidAllowed:()=>false};
+  await assert.rejects(queueEncounterPlanWaves(f.scene,encounter),/Configure Sources/);
+});
 
 test('saved roster snapshot, repeated rounds, private initiative and interruption recovery', async () => {
   const f=fixture();

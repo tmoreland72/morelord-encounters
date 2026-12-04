@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getSavedEncounters, saveEncounter, deleteSavedEncounter } from "../../scripts/services/saved-encounter-service.mjs";
+import { getSavedEncounters, saveEncounter, updateSavedEncounter, deleteSavedEncounter } from "../../scripts/services/saved-encounter-service.mjs";
+import {encounterPlan,addPlanVariant} from '../../scripts/domain/encounter-plan.mjs';
 
 test("saves independent world encounter snapshots and protects GM access", async () => {
   const stored = [];
@@ -57,4 +58,17 @@ test('guided scenes retain their editable scene snapshot',async()=>{
  globalThis.game={user:{isGM:true}};globalThis.JournalEntry={create:async data=>({id:'guided',...data})};
  const scene={kind:'guided',scene:{opening:'A clue'},notes:[{text:'GM guidance'}]};
  const saved=await saveEncounter('Clue',scene);assert.deepEqual(saved.encounter,{...scene,name:'Clue'});
+});
+
+test('saving plans preserves variants and updates only the selected journal flag',async()=>{
+ const encounter={name:'Bridge',members:[{uuid:'Actor.guard',name:'Guard',count:1}]};encounter.plan=encounterPlan(encounter);
+ const variant=addPlanVariant(encounter.plan,'Double guard');variant.members[0].count=2;
+ const data=new Map();data[Symbol.iterator]=data.values.bind(data);globalThis.game={user:{isGM:true},journal:data};
+ globalThis.JournalEntry={create:async payload=>{const journal={id:crypto.randomUUID(),name:payload.name,pages:['Keep me'],flags:payload.flags,getFlag(module,key){return this.flags[module]?.[key];},async update(patch){this.name=patch.name;this.flags['morelord-encounters'].savedEncounter=patch['flags.morelord-encounters.savedEncounter'];}};data.set(journal.id,journal);return journal;}};
+ const saved=await saveEncounter('Bridge',encounter);assert.notEqual(saved.encounter.plan.id,encounter.plan.id);assert.equal(saved.encounter.members[0].count,2);
+ data.get(saved.id).flags['morelord-encounters'].savedEncounter.notes=[{text:'Keep legacy campaign preparation.'}];
+ saved.encounter.plan.variants[0].members[0].count=3;await updateSavedEncounter(saved.id,'Bridge',saved.encounter);
+ assert.deepEqual(data.get(saved.id).pages,['Keep me']);assert.equal(data.size,1);
+ assert.equal(data.get(saved.id).getFlag('morelord-encounters','savedEncounter').notes[0].text,'Keep legacy campaign preparation.');
+ assert.equal(getSavedEncounters()[0].encounter.plan.variants[0].members[0].count,3);
 });

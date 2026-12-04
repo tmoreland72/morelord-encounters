@@ -161,3 +161,12 @@ Mass Combat UX: Core number steppers and concise helpers describe all four wave 
 Mass Combat verification: `node tools/verify-mass-combat-ux.mjs` passed as Chuck in verified Dev1 on Foundry 14.370 / D&D 5e 6.1.1 on November 23, 2026. Eight shared-runner checks cover the controls, per-wave/all-wave pauses, placeholder priority above extreme ordinary initiative, exclusion of placeholders from rolls, round-start arrivals through startCombat/nextRound/nextTurn, real fresh group rolls, duplicate suppression, source-data migration, group attacks, native activities/saves, and damage application. Twelve 560px/720px dark/light layout measurements passed. Evidence is `test/in-game-reports/2026-11-23-mass-combat-ux.json` and the matching `mass-ux-*.png` captures. Owning-module checks are `massCombatUXCheck`, `roundStartWaveCheck`, and the legacy migration check, run through Core's shared runner.
 
 Offline validation: Core 255/255 and Encounters 139/139 Node checks passed; the six-module Core design-system check passed. The earlier Game Master release-metadata failures are outside this scheduling change. Other active-module windows were not separately live retested.
+
+
+### Encounter objectives and variants (next update)
+
+Encounter Plan adds GM-editable objectives and independent named roster/wave variants. Plans are additive `savedEncounter.plan` version 1 data; old roster saves remain unchanged until explicitly edited/saved. Same-name saves of an opened encounter update its existing journal flag and preserve other pages. New-name copies receive a fresh plan ID. Wave queue identities include plan, variant, and wave IDs and reuse the existing scheduler. Source allowance is checked when editing, queuing, and deploying.
+
+Dev1 regression: import `verifyEncounterPlan` from `scripts/testing/encounter-plan.mjs` and run it with Core `runInGameTests`. Evidence is under `test/in-game-reports/2026-12-03-objectives-variants.json`; matching editor/roster captures cover dark/light themes and 1000px/560px windows. The regression opens the real source-filtered Custom Encounters picker and verifies the saved world roster returns with current statistics. Later fixture-only callbacks supply distinct counts for variant-isolation checks. Native journal saving and the wave scheduler are exercised on disposable documents. The test never changes the viewed scene.
+
+Website guide sources are updated locally. Publication awaits explicit approval to run GitHub Actions.

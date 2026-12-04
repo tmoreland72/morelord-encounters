@@ -18,6 +18,18 @@ export {
 };
 
 export class Dnd5eMonsterCatalogService {
+  async hydrateRosterMembers(members, monsters) {
+    return Promise.all(members.map(async member=>{
+      if(!isEncounterUuidAllowed(member.uuid))throw Error(`${member.name} is disabled in Configure Sources.`);
+      if(monsters.some(monster=>monster.uuid===member.uuid))return member;
+      const actor=await fromUuid(member.uuid);
+      if(actor?.type!=='npc')throw Error(`Restore the creature source for ${member.name} before editing this roster.`);
+      const cr=Number(actor.system?.details?.cr??0);
+      return {...member,name:actor.name,img:actor.img,cr,xp:monsterXp({cr,xp:actor.system?.details?.xp?.value}),
+        ac:Number(actor.system?.attributes?.ac?.value??0),hp:Number(actor.system?.attributes?.hp?.max??0),
+        creatureType:actor.system?.details?.type?.value??'',sourceLabel:actor.pack?'Saved compendium creature':'World Actor'};
+    }));
+  }
   async monsterPool(sourceIds) {
     const monsters = await this.monsters(sourceIds);
     return { monsters, warning: monsters.length ? null : NO_ENABLED_MONSTERS_WARNING };

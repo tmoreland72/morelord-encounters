@@ -3,6 +3,7 @@ import { getSavedEncounters, combatRosterMembers } from './saved-encounter-servi
 import { getCoreApi } from '../core/core-api.mjs';
 import { edgePositions } from '../../../morelord-core/scripts/services/combat-placement.mjs';
 import { createMassCombat } from '../../../morelord-core/scripts/services/mass-combat.mjs';
+import {isEncounterUuidAllowed} from './system-pack-access.mjs';
 
 const KEY = 'massCombatWaves';
 const read = scene => {
@@ -24,6 +25,7 @@ export function waveRoster(encounter) {
 }
 
 async function rosterActor(member) {
+  if(!isEncounterUuidAllowed(member.uuid))throw Error(`${member.name} is disabled in Configure Sources.`);
   let actor = await fromUuid(member.uuid);
   if (actor?.documentName !== 'Actor' || actor.type !== 'npc') throw Error(`The saved creature ${member.name} is unavailable. Restore its Actor source before retrying.`);
   if (actor.pack) {
@@ -171,16 +173,22 @@ export function waveStatus(scene) {
   return read(scene);
 }
 
-export async function addWave(scene, input) {
+export async function addWave(scene, input, {snapshot=null,planKey=null}={}) {
   return locked(scene, async state => {
     if (state.pending) throw Error('Resume the interrupted deployment first.');
     const plan = validateWave(input);
-    const saved = getSavedEncounters().find(e => e.id === plan.encounterId);
+    if(planKey){
+      const existing=state.waves.find(wave=>wave.planKey===planKey);
+      if(existing){if(existing.deployed<existing.repeats)await ensureWaveTurn(scene,state,existing,getCombat(scene,state));return existing;}
+    }
+    const saved = snapshot ? {name:snapshot.name,encounter:{kind:'roster',members:snapshot.members}}
+      : getSavedEncounters().find(e => e.id === plan.encounterId);
     if (!saved || saved.encounter.kind === 'guided' || !saved.encounter.members?.length) throw Error('Choose a saved combat encounter with creatures.');
     const members = waveRoster(saved.encounter);
+    if(members.some(member=>!isEncounterUuidAllowed(member.uuid)))throw Error('A wave creature is disabled in Configure Sources.');
     if (members.some(m => !m.uuid || !Number.isInteger(m.count) || m.count < 1)) throw Error('The saved roster contains an invalid creature or quantity.');
     if (members.reduce((n, m) => n + m.count, 0) * plan.multiplier > 200) throw Error('Deploy at most 200 creatures per wave.');
-    const wave = { ...plan, id: foundry.utils.randomID(), name: saved.name, members, deployed: 0, paused:state.waves.length>0 && state.automatic===false, rosterQuantityVersion: 1 };
+    const wave = { ...plan, ...(planKey?{planKey}:{}), id: foundry.utils.randomID(), name: saved.name, members, deployed: 0, paused:state.waves.length>0 && state.automatic===false, rosterQuantityVersion: 1 };
     if (!state.waves.length) state.automatic = true;
     state.waves.push(wave);
     state.automatic ??= true;

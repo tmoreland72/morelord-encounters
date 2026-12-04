@@ -1,0 +1,32 @@
+<section class="ml-app ml-app-shell ml-stack">
+  <div class="ml-page-body ml-stack" data-gap="4">
+    <header class="ml-section-heading"><h2>{{name}}</h2><p>Edit the base encounter or an independent variant. Save Plan applies this draft; Save Encounter stores it for later.</p></header>
+    <section class="ml-card ml-stack">
+      <h3>Encounter Variants</h3>
+      <label><span>Variant</span><select name="activeVariantId">{{#each variants}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+      {{#if variant}}<label><span>Variant name</span><input name="name" value="{{variant.name}}" maxlength="100" required></label>{{/if}}
+      <div class="ml-grid" data-columns="auto"><label><span>New variant name</span><input name="newVariantName" value="{{newVariantName}}" maxlength="100"></label><div class="ml-actions"><button type="button" data-action="add-variant">Create Variant</button><button type="button" class="ml-icon-button" data-action="delete-variant" aria-label="Delete variant" data-tooltip="Delete variant"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></div></div>
+      <strong>Creatures</strong><p>{{roster}}</p><div class="ml-actions"><button type="button" data-action="edit-creatures">Edit Creatures</button></div>
+    </section>
+    <section class="ml-card ml-stack">
+      <h3>Encounter Objectives</h3>
+      {{#each objectives}}<article class="ml-surface ml-stack" data-objective-id="{{id}}">
+        <label><span>Objective</span><input name="name" value="{{name}}" maxlength="200" required></label>
+        <label><span>Success condition</span><textarea name="success" rows="2" maxlength="2000">{{success}}</textarea></label>
+        <label><span>Failure condition</span><textarea name="failure" rows="2" maxlength="2000">{{failure}}</textarea></label>
+        <div class="ml-item-row"><label><span>Status</span><select name="status">{{#each statuses}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label><button type="button" class="ml-icon-button" data-action="remove-objective" data-id="{{id}}" aria-label="Remove objective" data-tooltip="Remove objective"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></div>
+      </article>{{else}}<p class="ml-empty-state">No objectives yet.</p>{{/each}}
+      <div class="ml-actions"><button type="button" data-action="add-objective">Add Objective</button></div>
+    </section>
+    <section class="ml-card ml-stack">
+      <h3>Reinforcement Waves</h3>
+      {{#each waves}}<article class="ml-surface ml-stack" data-wave-id="{{id}}">
+        <label><span>Wave name</span><input name="name" value="{{name}}" maxlength="100" required></label>
+        <p>{{roster}}</p><div class="ml-grid" data-columns="auto">{{#each numbers}}{{{html}}}{{/each}}</div>
+        <div class="ml-actions"><button type="button" data-action="edit-wave-creatures" data-id="{{id}}">Edit Wave Creatures</button><button type="button" class="ml-icon-button" data-action="remove-wave" data-id="{{id}}" aria-label="Remove wave" data-tooltip="Remove wave"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></div>
+      </article>{{else}}<p class="ml-empty-state">No waves yet.</p>{{/each}}
+      <div class="ml-actions"><button type="button" data-action="add-wave">Add Wave</button></div>
+    </section>
+  </div>
+  <footer class="ml-form-footer ml-page-footer"><button type="button" data-action="cancel-plan">Cancel</button><button type="button" class="ml-button" data-tone="accent" data-action="save-plan">Save Plan</button></footer>
+</section>

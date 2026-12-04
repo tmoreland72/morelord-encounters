@@ -1,0 +1,76 @@
+import {encounterPlan,activePlanOption,addPlanVariant,normalizeEncounterPlan,planMembers,OBJECTIVE_STATUSES} from '../domain/encounter-plan.mjs';
+import {getCoreApi} from '../core/core-api.mjs';
+
+const {ApplicationV2,HandlebarsApplicationMixin}=foundry.applications.api;
+const statuses = value => OBJECTIVE_STATUSES.map(id=>({id,label:id[0].toUpperCase()+id.slice(1),selected:id===value}));
+const rosterLabel = members => members.map(member=>`${member.count}× ${member.name}`).join(', ') || 'No creatures';
+
+export class EncounterPlanApp extends HandlebarsApplicationMixin(ApplicationV2) {
+  constructor(encounter,{editCreatures,onSave}) {
+    super();
+    if(!game.user?.isGM)throw Error('Only GMs can edit encounter plans.');
+    this.encounter=encounter;this.draft=encounterPlan(encounter);this.editCreatures=editCreatures;this.onSave=onSave;this.busy=false;
+  }
+  static DEFAULT_OPTIONS={id:'morelord-encounters-plan',classes:['ml-window','ml-encounters-module'],position:{width:800,height:800},window:{title:'Encounter Plan',icon:'fa-solid fa-bullseye',resizable:true},actions:{
+    'add-objective':this.act,'remove-objective':this.act,'add-variant':this.act,'delete-variant':this.act,
+    'edit-creatures':this.act,'edit-wave-creatures':this.act,'add-wave':this.act,'remove-wave':this.act,'save-plan':this.act,'cancel-plan':this.act
+  }};
+  static PARTS={content:{template:'modules/morelord-encounters/templates/encounter-plan.hbs'}};
+  async _prepareContext() {
+    const selected=activePlanOption(this.draft);
+    return {name:this.encounter.name,newVariantName:this.newVariantName??'',guided:this.encounter.kind==='guided',variant:this.draft.activeVariantId?selected:null,
+      variants:[{id:'',name:'Base encounter',selected:!this.draft.activeVariantId},...this.draft.variants.map(variant=>({...variant,selected:variant.id===this.draft.activeVariantId}))],
+      roster:rosterLabel(selected.members),objectives:selected.objectives.map(objective=>({...objective,statuses:statuses(objective.status)})),
+      waves:selected.waves.map(wave=>({...wave,roster:rosterLabel(wave.members),numbers:[['round','Start round',10000],['repeats','Deployments',100],['interval','Round interval',10000],['multiplier','Creature multiplier',100]].map(([key,label,max])=>({html:getCoreApi().ui.numberControl({name:key,label,value:wave[key],min:1,max,step:1})}))}))};
+  }
+  async _onRender(context,options) {
+    await super._onRender(context,options);
+    const core=getCoreApi();core.ui.applyPageLayout(this);core.ui.activateNumberControls(this.element);
+    this.element.querySelector('[name="activeVariantId"]').addEventListener('change',async event=>{this.draft.activeVariantId=event.target.value||null;await this.render({force:true});});
+    for(const input of this.element.querySelectorAll('input,textarea,select')){
+      if(input.name==='activeVariantId')continue;
+      const update=()=>{
+        if(input.name==='newVariantName'){this.newVariantName=input.value;return;}
+        const selected=activePlanOption(this.draft);
+        const objective=input.closest('[data-objective-id]'),wave=input.closest('[data-wave-id]');
+        const entry=objective?selected.objectives.find(item=>item.id===objective.dataset.objectiveId):wave?selected.waves.find(item=>item.id===wave.dataset.waveId):selected;
+        if(entry)entry[input.name]=input.type==='number'?Number(input.value):input.value;
+      };
+      input.addEventListener('input',update);input.addEventListener('change',update);
+    }
+    for(const control of this.element.querySelectorAll('input,textarea,select,button')){
+      let reason=this.busy?'Wait for the creature picker to finish.':'';
+      if(!reason&&control.dataset.action==='delete-variant'&&!this.draft.activeVariantId)reason='The base encounter cannot be deleted.';
+      if(!reason&&['edit-creatures','add-wave'].includes(control.dataset.action)&&this.encounter.kind==='guided')reason='Creature rosters and waves belong to combat encounters.';
+      if(reason)core.ui.setDisabled(control,reason);
+    }
+  }
+  static async act(event,target) {
+    event.preventDefault();if(this.busy)return;
+    const selected=activePlanOption(this.draft),action=target.dataset.action;
+    try {
+      if(action==='cancel-plan'){await this.close();return;}
+      if(action==='save-plan'){await this.onSave(normalizeEncounterPlan(this.draft));await this.close();return;}
+      if(action==='add-variant'){addPlanVariant(this.draft,this.element.querySelector('[name="newVariantName"]').value);this.newVariantName='';}
+      if(action==='delete-variant'){
+        if(!this.draft.activeVariantId)return;
+        if(!await getCoreApi().ui.confirm({title:'Delete Variant',content:`<p>Delete ${foundry.utils.escapeHTML(selected.name)} from this plan?</p>`,danger:true}))return;
+        this.draft.variants=this.draft.variants.filter(variant=>variant.id!==this.draft.activeVariantId);this.draft.activeVariantId=null;
+      }
+      if(action==='add-objective')selected.objectives.push({id:crypto.randomUUID(),name:'New objective',success:'',failure:'',status:'pending'});
+      if(action==='remove-objective')selected.objectives=selected.objectives.filter(objective=>objective.id!==target.dataset.id);
+      if(action==='add-wave'){
+        if(!selected.members.length)throw Error('Add creatures to this variant before adding a wave.');
+        selected.waves.push({id:crypto.randomUUID(),name:'Reinforcements',members:structuredClone(selected.members),round:1,repeats:1,interval:1,multiplier:1});
+      }
+      if(action==='remove-wave')selected.waves=selected.waves.filter(wave=>wave.id!==target.dataset.id);
+      if(action==='edit-creatures'||action==='edit-wave-creatures'){
+        const entry=action==='edit-creatures'?selected:selected.waves.find(wave=>wave.id===target.dataset.id);
+        this.busy=true;await this.render({force:true});
+        try {const edited=await this.editCreatures(structuredClone(entry.members));if(edited)entry.members=planMembers(edited.members,edited.published);}
+        finally{this.busy=false;}
+      }
+      if(this.rendered)await this.render({force:true});
+    }catch(error){getCoreApi().ui.setDisabled(target,'');ui.notifications.error(error.message);}
+  }
+}

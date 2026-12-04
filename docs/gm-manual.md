@@ -392,7 +392,7 @@ These changes are in development after version 0.4.6. All editing and notes are 
 | --- | --- |
 | **Encounter name** | Starts with the saved name; required, 1–200 characters after trimming. |
 | **Notes** | Optional plain text, up to 10,000 characters; initially blank. Use this to remember when or why to use the encounter. Line breaks are preserved; HTML is displayed as text. Notes appear on the open roster and when selecting the encounter in Mass Combat. |
-| **Starting creatures** | Shows the saved creature names and quantities. |
+| **Starting creatures** | Shows the same creature cards as Saved Encounters, including portraits, names, quantities, and an Actor-sheet button. Reinforcement cards use the same creature previews. |
 | **Edit Creatures** | Opens the source-filtered Custom Encounters picker with this roster. Select sources and party, edit the roster, and generate to return it to the draft. Cancelling the picker preserves the roster. Guided non-combat situations cannot edit creatures. |
 | **Save Changes** | Updates the existing encounter directly, including a rename, Notes, starting creatures, and reinforcements. Preserves the journal ID, existing pages, and ownership. Refreshes its saved card and open roster. |
 | **Cancel** | Discards all editor changes. Closing has the same effect. |
@@ -416,7 +416,7 @@ The **Reinforcements** section is available for combat encounters. Click **Add R
 
 For example, a saved roster of four Skeletons with Quantity 2 produces eight Skeletons per arrival. Arrival round 2, Total arrivals 3, and Rounds between arrivals 2 schedules eight creatures at rounds 2, 4, and 6.
 
-Changing the source saved encounter does not automatically alter existing reinforcement snapshots. Select the saved encounter again to refresh its roster. Existing snapshots remain usable if the source saved encounter was deleted; choose another save to replace the creatures. Reinforcements copy creatures only; they do not recursively load another encounter’s reinforcements.
+Changing the source saved encounter does not automatically alter existing reinforcement snapshots. Select the saved encounter again to refresh its roster. Existing snapshots remain usable if the source saved encounter was deleted; choose another save to replace the creatures. Reinforcements copy creatures only; they do not recursively load another encounter’s reinforcements. Selecting the encounter itself is allowed: it copies that encounter’s last saved creature roster, without unsaved editor changes or its reinforcement definitions. This does not create a loop. Select it again after saving to refresh the copied roster.
 
 ### Loading and existing data
 

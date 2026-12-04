@@ -4,14 +4,14 @@
     <label><span>Encounter name</span><input name="encounterName" value="{{name}}" maxlength="200" required></label>
     <label><span>Notes</span><textarea name="gmNotes" rows="4" maxlength="10000">{{notes}}</textarea></label>
     <section class="ml-card ml-stack">
-      <h3>Starting creatures</h3><p>{{roster}}</p><div class="ml-actions"><button type="button" data-action="edit-creatures">Edit Creatures</button></div>
+      <h3>Starting creatures</h3><div class="ml-encounters-option-monsters" data-creature-cards></div><div class="ml-actions"><button type="button" data-action="edit-creatures">Edit Creatures</button></div>
     </section>
     {{#unless guided}}<section class="ml-card ml-stack">
       <h3>Reinforcements</h3>
       {{#each waves}}<article class="ml-surface ml-stack" data-wave-id="{{id}}">
         <div class="ml-section-heading" data-actions><h4>{{title}}</h4><button type="button" class="ml-icon-button" data-action="remove-wave" data-id="{{id}}" aria-label="Remove reinforcement" data-tooltip="Remove reinforcement"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></div>
         <label><span>Saved encounter</span><select name="encounterId"><option value="">Choose a saved encounter</option>{{#each savedEncounters}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
-        <p>{{roster}}</p>
+        <div class="ml-encounters-option-monsters" data-creature-cards data-creature-wave-id="{{id}}"></div>
         {{{arrival}}}{{{quantity}}}
         <p><strong><span data-reinforcement-total>{{creatureCount}}</span> creatures per arrival</strong></p>
         <details class="ml-details" {{#if repeating}}open{{/if}}><summary>Repeat</summary><div class="ml-details__body">

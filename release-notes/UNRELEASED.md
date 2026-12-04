@@ -5,3 +5,5 @@
 - Remove objective and variant controls; preserve existing stored prototype data for compatibility.
 - Load saved reinforcements directly in Mass Combat with schedule previews, GM Notes, duplicate protection, and Configure Sources validation.
 - Reuse Core cards, number controls, details, and footers with readable wide and narrow layouts.
+
+- Show saved-roster creature cards in the encounter editor, including reinforcement previews and Actor-sheet actions.

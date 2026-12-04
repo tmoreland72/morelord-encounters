@@ -1,3 +1,4 @@
+import {encounterCreatureCard} from './encounter-creature-card.mjs';
 import {getSavedEncounters} from '../services/saved-encounter-service.mjs';
 import {waveRoster} from '../services/mass-combat-service.mjs';
 import {isEncounterUuidAllowed} from '../services/system-pack-access.mjs';
@@ -5,7 +6,6 @@ import {encounterPlan,activePlanOption,normalizeEncounterPlan,planMembers} from 
 import {getCoreApi} from '../core/core-api.mjs';
 
 const {ApplicationV2,HandlebarsApplicationMixin}=foundry.applications.api;
-const rosterLabel = members => members.map(member=>`${member.count}× ${member.name}`).join(', ') || 'No creatures';
 
 export class EncounterPlanApp extends HandlebarsApplicationMixin(ApplicationV2) {
   constructor(encounter,{editCreatures,onSave}) {
@@ -22,8 +22,8 @@ export class EncounterPlanApp extends HandlebarsApplicationMixin(ApplicationV2) 
     const selected=activePlanOption(this.draft);
     const saved=getSavedEncounters().filter(entry=>entry.encounter.kind!=='guided'&&entry.encounter.members?.length);
     const number=(wave,key,label,max)=>getCoreApi().ui.numberControl({name:key,label,value:wave[key],min:1,max,step:1});
-    return {name:this.encounterName,notes:this.notes,guided:this.encounter.kind==='guided',roster:rosterLabel(selected.members),
-      waves:selected.waves.map((wave,index)=>({...wave,title:`Reinforcement ${index+1}`,roster:rosterLabel(wave.members),
+    return {name:this.encounterName,notes:this.notes,guided:this.encounter.kind==='guided',
+      waves:selected.waves.map((wave,index)=>({...wave,title:`Reinforcement ${index+1}`,
         creatureCount:wave.members.reduce((sum,member)=>sum+member.count,0)*wave.multiplier,repeating:wave.repeats>1,
         savedEncounters:saved.map(entry=>({id:entry.id,name:entry.name,selected:entry.id===wave.encounterId})),
         arrival:number(wave,'round','Arrival round',10000),quantity:number(wave,'multiplier','Quantity (roster copies)',100),
@@ -32,6 +32,12 @@ export class EncounterPlanApp extends HandlebarsApplicationMixin(ApplicationV2) 
   async _onRender(context,options) {
     await super._onRender(context,options);
     const core=getCoreApi();core.ui.applyPageLayout(this);core.ui.activateNumberControls(this.element);
+    const selected=activePlanOption(this.draft);
+    for(const container of this.element.querySelectorAll('[data-creature-cards]')){
+      const members=container.dataset.creatureWaveId?selected.waves.find(wave=>wave.id===container.dataset.creatureWaveId)?.members: selected.members;
+      if(members?.length)container.replaceChildren(...members.map(member=>encounterCreatureCard(member)));
+      else container.textContent='No creatures';
+    }
     for(const input of this.element.querySelectorAll('input,textarea,select')){
       const update=async()=>{
         if(input.name==='encounterName'){this.encounterName=input.value;return;}

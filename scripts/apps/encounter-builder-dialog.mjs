@@ -7,7 +7,7 @@ import { openEncounterDocumentation } from '../services/encounter-documentation.
 import { openEncounterStories } from "./encounter-stories-dialog.mjs";
 import { customEncounterSelection } from "../domain/encounter-stories.mjs";
 import { actorIdentity } from "../../../morelord-core/scripts/ui/actor-identity.js";
-import { createMonsterCard } from "../../../morelord-core/scripts/ui/monster-card.js";
+import {encounterCreatureCard} from "./encounter-creature-card.mjs";
 import {
   getDefaultEncounterConfiguration,
   getLastEncounterSources,
@@ -1056,21 +1056,10 @@ function simpleMonsterCard(option, member, memberIndex, monsters) {
     reroll.innerHTML = '<i class="fa-solid fa-rotate"></i>';
     actions.push(reroll);
   }
-  const open = document.createElement("button");
-  open.type = "button";
-  open.className = "ml-icon-button";
-  open.dataset.morelordAction = "open-encounter-actor";
-  open.dataset.uuid = member.uuid;
-  open.title = `Open ${member.name} Actor sheet`;
-  open.setAttribute("aria-label", open.title);
-  open.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square"></i>';
-  actions.push(open);
-  const card = createMonsterCard(member, {
+  return encounterCreatureCard(member, {
     quantity: option.published ? member.rolledQuantity ?? member.count : member.count,
     showDetails: option.kind !== "roster", actions
   });
-  card.classList.add("ml-encounters-simple-monster-card");
-  return card;
 }
 
 export function rerollCreatureFromButton(button) {

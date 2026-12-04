@@ -1,7 +1,7 @@
 {
   "suite": "morelord-core-smoke",
   "schemaVersion": 1,
-  "startedAt": "2026-12-04T03:23:00.238Z",
+  "startedAt": "2026-12-04T03:31:08.188Z",
   "environment": {
     "foundry": "14.371",
     "system": {
@@ -255,17 +255,17 @@
     {
       "id": "core.character-routing",
       "status": "pass",
-      "durationMs": 2
+      "durationMs": 1
     },
     {
       "id": "core.ignored-users-window",
       "status": "pass",
-      "durationMs": 15835
+      "durationMs": 15279
     },
     {
       "id": "encounters.objectives-variants",
       "status": "pass",
-      "durationMs": 15784
+      "durationMs": 16972
     }
   ],
   "summary": {

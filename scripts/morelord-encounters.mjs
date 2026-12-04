@@ -14,7 +14,6 @@ import {
   updateEncounterSourcePanels,
   updateGuidedEncounterFromInput,
   handleEncounterPlanAction,
-  updateEncounterPlanField,
   refreshEncounterPlanQueueControls
 } from "./apps/encounter-builder-dialog.mjs";
 import { publishEncounterApi } from "./core/module-api.mjs";
@@ -137,8 +136,6 @@ document.addEventListener("click", event => {
 }, true);
 
 document.addEventListener("change", event => {
-  const planField=event.target.closest?.('[data-plan-field]');
-  if(planField){try{updateEncounterPlanField(planField);}catch(error){ui.notifications.error(error.message);}return;}
   const selector = event.target.closest?.("[name='encounterSource'], [name='encounterMode'], [name='savedEncounterId']");
   if (!selector) return;
   const form = selector.closest(".ml-encounters-source-form");

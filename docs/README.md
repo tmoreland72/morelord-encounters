@@ -71,8 +71,8 @@ The fourth encounter type, **Mass Combat**, embeds its controls in Encounters an
 Start with [First session: deploy four Skeletons and ten Zombies](gm-manual.md#first-session-deploy-four-skeletons-and-ten-zombies) to save a roster, schedule three waves, and resolve a group attack. The same manual contains [deployment field reference](gm-manual.md#wave-fields-and-actions) and [attack controls](gm-manual.md#attack-fields-and-actions).
 
 
-## Objectives and variants (next update after 0.4.6)
+## Saved encounter editing (next update after 0.4.6)
 
-Save an encounter first, then use **Edit Saved Encounter** on its Saved Encounters card to change its name, creatures, objectives, success/failure conditions, statuses, variants, and waves. **Save Changes** updates that existing encounter directly; **Cancel** discards the draft. Its roster includes **Encounter Plan** to review objectives and select variants. **Queue Waves** hands saved reinforcement definitions to the existing Mass Combat scheduler. See the [GM manual](gm-manual.md#encounter-objectives-and-variants-next-update) for every field, bounds, saving behavior, and examples.
+Save an encounter, then use **Edit Saved Encounter** to change its name, **Notes**, starting creatures, and **Reinforcements**. **Save Changes** updates the existing record; **Cancel** discards the draft. Each reinforcement card selects a saved combat roster, **Arrival round**, and **Quantity (roster copies)**, with optional settings under **Repeat**.
 
-Reinforcement waves select **Saved encounter** rosters. In **Mass Combat → Load Encounter Waves**, choose **Saved Encounter** and **Variant**, then **Load Waves** to queue the defined schedule without duplicate entries. Place the starting roster separately.
+In **Mass Combat → Reinforcements**, select **Saved Encounter** and click **Load Reinforcements** to queue the saved schedule without duplicate entries. Place starting creatures separately. Notes remain GM-only. See the [GM manual](gm-manual.md#saved-encounter-notes-and-reinforcements-next-update) for every field, bounds, examples, and existing-data behavior.

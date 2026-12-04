@@ -293,14 +293,14 @@ Mass Combat deploys complete saved combat rosters at the beginning of scheduled 
 
 1. Choose **Combat Encounters → Custom Encounters**, select your installed **Monster Manual** source, and build a roster of **4 Skeletons** and **10 Zombies**. Choose **Save Encounter** and name the encounter **Undead Reinforcements**. Saving a roster does not deploy it.
 2. Open the square-grid scene for the battle, add starting participants to a native Foundry combat, and select that combat in the tracker. Prepare the wave before starting combat.
-3. Save a second encounter named **Undead Battle** for the starting roster. Use **Edit Saved Encounter → Add Wave**, select **Undead Reinforcements** in **Saved encounter**, and set **Start round** to 3, **Deployments** to 2, **Round interval** to 2, and **Creature multiplier** to 1. Choose **Save Changes**. In **Mass Combat → Load Encounter Waves**, select **Undead Battle**, choose **Base encounter** under **Variant**, and click **Load Waves**.
+3. Save a second encounter named **Undead Battle** for the starting roster. Use **Edit Saved Encounter → Add Reinforcement**, select **Undead Reinforcements** in **Saved encounter**, and set **Arrival round** to 3, check **Repeat → Repeat this reinforcement**, set **Total arrivals** to 2, **Rounds between arrivals** to 2, and **Quantity (roster copies)** to 1. Choose **Save Changes**. In **Mass Combat → Reinforcements**, select **Undead Battle** and click **Load Reinforcements**.
 4. Foundry now has a GM-only **Wave: Undead Battle — Reinforcements** placeholder pinned above ordinary initiative entries. Placeholders never roll initiative. **Scheduled waves** shows **Wave trigger: Start of round** and **14 creatures per deployment**.
 5. Start combat and advance native turns normally. The wave does not arrive in rounds 1 or 2. At the beginning of round 3, all fourteen creatures appear at the map edges and their creature groups roll initiative before ordinary turns begin. Round 4 has no arrival; the beginning of round 5 brings fourteen more and fresh group initiative rolls. Placeholders are skipped automatically after round-start processing.
 6. Each arrival posts a GM-only **Wave deployed: Undead Battle — Reinforcements** chat card describing the round, initiative, quantities, arrival number, and next scheduled round or completion. Review placement against walls and terrain.
 
 The fourteen physical creature tokens have independent HP. This roster uses two shared mob turns, one for Skeletons and one for Zombies. Each arriving creature type rolls native initiative when it spawns. Later arrivals of the same type join its existing shared mob turn and reroll that group's initiative. After all due waves finish, the highest ordinary initiative acts first. Player characters keep their separate turns. After the final arrival, the scheduler entry is removed; the deployed mobs remain.
 
-For a wave starting on round 1 with **Round interval** 2, eligible rounds are **1, 3, 5, 7**, and so on. All enabled waves due that round are processed before ordinary initiative turns. Paused or missed rounds are not made up in a flood; the next eligible round deploys at most one arrival per enabled wave. Repeating a turn or rewinding the tracker does not duplicate an arrival.
+For a wave starting on round 1 with **Rounds between arrivals** 2, eligible rounds are **1, 3, 5, 7**, and so on. All enabled waves due that round are processed before ordinary initiative turns. Paused or missed rounds are not made up in a flood; the next eligible round deploys at most one arrival per enabled wave. Repeating a turn or rewinding the tracker does not duplicate an arrival.
 
 ### Resolve a mob attack
 
@@ -317,14 +317,13 @@ Ten living Zombies with **Attacks per troop** 1 make up to ten attacks. They att
 
 | Field | Accepted values/default | Effect |
 | --- | --- | --- |
-| **Saved Encounter** | Initially unselected; saved combat encounters with at least one defined wave in Base or a variant | Chooses a saved plan. Guided situations and rosters without waves are excluded. Changing this resets Variant to Base. |
-| **Variant** | **Base encounter** (default) or a named alternative | Previews that option's wave names, start rounds, deployment counts, intervals, and multiplied creature counts. |
-| **Load Waves** | Enabled when the selected option has waves | Loads every defined wave through the existing scheduler. Repeating this action does not duplicate an already queued wave. Place the starting roster separately. |
+| **Saved Encounter** | Initially unselected; saved combat encounters with reinforcements | Chooses the saved schedule and displays its GM Notes and arrival summary. Guided situations and rosters without reinforcements are excluded. |
+| **Load Reinforcements** | Enabled when the selected encounter has reinforcements | Loads every defined wave through the existing scheduler. Repeating this action does not duplicate an already queued wave. Place the starting roster separately. |
 | Wave selection | Radio choice on a wave card; newly added wave selected, otherwise first remaining wave | Click its radio, title, or card background to select the wave for **Remove Wave**, **Pause Wave**, or **Enable Wave**. Paused cards remain selectable. |
 
-Wave timing and quantities are configured in **Edit Saved Encounter**, rather than entered again in Mass Combat. **Creature multiplier example:** a saved roster of 4 Skeletons and 10 Zombies contains 14 creatures. A multiplier of 3 produces 42 creatures on every deployment. Three deployments produce 126 creatures total; the multiplier never compounds.
+Wave timing and quantities are configured in **Edit Saved Encounter**, rather than entered again in Mass Combat. **Quantity example:** a saved roster of 4 Skeletons and 10 Zombies contains 14 creatures. A multiplier of 3 produces 42 creatures on every deployment. Three deployments produce 126 creatures total; the multiplier never compounds.
 
-**Load Waves** saves snapshots and creates native initiative slots. Later edits/deletion of a source saved encounter do not alter already queued snapshots. **Scheduled waves** is hidden until at least one wave exists. Its selectable cards show full creature counts, **Wave trigger: Start of round**, first spawn round, skipped rounds, and completed/total arrivals. Paused cards have a **Paused** badge, a dashed border, and muted quantities. Missing Actor sources must be restored before deployment.
+**Load Reinforcements** saves snapshots and creates native initiative slots. Later edits/deletion of a source saved encounter do not alter already queued snapshots. **Scheduled waves** is hidden until at least one wave exists. Its selectable cards show full creature counts, **Wave trigger: Start of round**, first spawn round, skipped rounds, and completed/total arrivals. Paused cards have a **Paused** badge, a dashed border, and muted quantities. Missing Actor sources must be restored before deployment.
 
 **Remove Wave** acts on the selected card and cancels future arrivals and removes its scheduler slot; it retains deployed tokens, mob turns, imported Actors, and the original saved encounter. Finish pending deployment before adding or removing waves.
 
@@ -371,7 +370,7 @@ The four numeric wave fields have editable whole-number inputs with **Decrease**
 
 Waves arrive as visible hostile unlinked creature tokens in a three-square band around all four map edges, inset one square. Large footprints go first; existing footprints are avoided. Insufficient space stops deployment. Review walls, terrain, and reachability. Compendium creatures are imported as private world Actors and reused; those imports are retained.
 
-Use one controlling GM/browser session. Another eligible GM can take over when that GM disconnects. Select the intended native combat if multiple combats use this scene; scene-unlinked combats are supported when their combatants belong to the scene. Ending or deleting combat immediately clears all wave definitions, wave initiatives, pending deployments, and pending attacks, and releases active attack reviews without switching tabs. Opening Mass Combat also clears a schedule bound to a missing combat. Saved encounters and creatures already on the map remain available. Use **Load Waves** again for the next combat. Schedules and pending token IDs survive refresh. Use **Resume Wave** after an interruption rather than recreating a half-deployed wave manually. Recorded initiative dice are reused after an interruption. Each successful arrival creates only one GM chat card, including after recovery.
+Use one controlling GM/browser session. Another eligible GM can take over when that GM disconnects. Select the intended native combat if multiple combats use this scene; scene-unlinked combats are supported when their combatants belong to the scene. Ending or deleting combat immediately clears all wave definitions, wave initiatives, pending deployments, and pending attacks, and releases active attack reviews without switching tabs. Opening Mass Combat also clears a schedule bound to a missing combat. Saved encounters and creatures already on the map remain available. Use **Load Reinforcements** again for the next combat. Schedules and pending token IDs survive refresh. Use **Resume Wave** after an interruption rather than recreating a half-deployed wave manually. Recorded initiative dice are reused after an interruption. Each successful arrival creates only one GM chat card, including after recovery.
 
 Closing Encounters does not stop scheduled arrivals. Choose **Pause Wave** for one wave or **Pause All Waves** for the entire schedule to stop future arrivals. Individual player-character attacks remain native sheet/turn workflows. Group attacks can target a PC; they never roll that PC as an attacker. Range, line of sight, cover, ammunition/resources, special riders, concentration, reactions, survival traits, death statuses, and defeated markers remain GM-controlled. A representative creature supplies a mob's tracker entry; manage its defeated marker while surviving members remain. Natural 1 misses and natural 20 hits. Native per-target resistance, immunity, vulnerability, thresholds, reductions, and temporary HP apply. Targets sharing linked HP are rejected. No player roll requests or generic cease-fire controls are added.
 
@@ -383,62 +382,46 @@ Use the matching updated Morelord Core build; Game Master is optional. Waves req
 Combined attack and save: an imported item with one attack and an on-hit saving throw appears once in **Attack**. Resolve rolls attacks first and rolls the attached native save only on hits. A save with no damage is valid; it reports passed/failed saves without adding damage. First-hit-per-turn text limits the rider to one save per target in that batch. Non-damage effects (including contamination) remain GM-controlled. Keep a creature type’s full attack sequence in one batch; splitting it into batches repeats that first-hit limit. An unambiguous Multiattack description naming/linking that weapon supplies **Attacks per troop** automatically (for example, two blasts defaults to 2). Check or edit this field for optional attacks, replacements, and mixed-weapon routines; resolve different weapons in separate batches. Attached saving throws count toward the 500-roll limit and share the attack’s preview/application.
 
 
-## Encounter objectives and variants (next update)
+## Saved encounter notes and reinforcements (next update)
 
-These features are in development after version 0.4.6. They use Core's cards, forms, number controls, confirmation, and fixed form footer. All preparation is GM-only.
+These changes are in development after version 0.4.6. All editing and notes are GM-only. Save a generated encounter first, then click **Edit Saved Encounter** on its Saved Encounters card or open roster.
 
-Save a generated encounter before adding plans. In **Saved Encounters**, click **Edit Saved Encounter** on its card. A saved roster or guided situation includes **Encounter Plan**. **Variant** selects **Base encounter** or a named alternative. Selecting an alternative restores that alternative's creature counts, objectives, and reinforcement waves. **Place Monsters** uses its selected roster. Already placed creatures and queued waves retain their existing scene state.
-
-**Edit Saved Encounter** opens the editor from either the saved card or its open roster. **Encounter name** starts with the saved name and accepts 1–200 characters after trimming. **Save Changes** directly updates the existing saved encounter, including a rename; no second save is needed and no duplicate is created. Existing journal pages and ownership remain intact. **Cancel** or closing discards the draft. Only one saved encounter editor opens at a time. The creature picker leaves the Saved Encounters list open, and saving refreshes its card and any open roster.
-
-### Encounter Variants
+### Saved encounter editor
 
 | Field or action | Values and effect |
 | --- | --- |
-| **Variant** | Starts on the current selection. **Base encounter** is always available. Switching preserves each draft's edits independently. |
-| **New variant name** | A unique name of 1–100 characters after trimming surrounding whitespace. Names are compared without case. |
-| **Create Variant** | Copies the currently selected roster, objectives and their statuses, and waves into an independent named alternative. |
-| **Variant name** | Shown for an alternative; accepts 1–100 characters and must remain unique. |
-| **Delete variant** | Requires Core confirmation, removes the selected alternative from the draft, and returns to Base. Base cannot be deleted. Cancelling the editor also discards a confirmed draft deletion. |
-| **Creatures** | Shows the selected creature names and quantities. |
-| **Edit Creatures** | Opens the existing Custom Encounters workflow, seeded with this roster and available source/party selections. Choose sources and party as needed, edit creatures, and generate the custom roster to return it to this draft. Cancelling that picker retains the original roster. Configure Sources remains the primary filter. |
+| **Encounter name** | Starts with the saved name; required, 1–200 characters after trimming. |
+| **Notes** | Optional plain text, up to 10,000 characters; initially blank. Use this to remember when or why to use the encounter. Line breaks are preserved; HTML is displayed as text. Notes appear on the open roster and when selecting the encounter in Mass Combat. |
+| **Starting creatures** | Shows the saved creature names and quantities. |
+| **Edit Creatures** | Opens the source-filtered Custom Encounters picker with this roster. Select sources and party, edit the roster, and generate to return it to the draft. Cancelling the picker preserves the roster. Guided non-combat situations cannot edit creatures. |
+| **Save Changes** | Updates the existing encounter directly, including a rename, Notes, starting creatures, and reinforcements. Preserves the journal ID, existing pages, and ownership. Refreshes its saved card and open roster. |
+| **Cancel** | Discards all editor changes. Closing has the same effect. |
 
-Combat variants keep explicit creature counts. Review difficulty in the Custom Encounters picker with the current party when changing a roster; the saved-roster view shows the resulting counts. Guided situations retain their narrative; their creature and wave editing actions are disabled because they are non-combat situations.
+For example, Notes might read: “Use when the party returns to the ruined bridge at dusk. The sentries recognize the merchant’s seal.” Use separate saved encounters for different versions of a situation.
 
-### Encounter Objectives
+### Reinforcements
+
+The **Reinforcements** section is available for combat encounters. Click **Add Reinforcement** to add an arrival card. Each card is numbered and contains:
 
 | Field or action | Values and effect |
 | --- | --- |
-| **Add Objective** | Adds **New objective** to the selected draft, initially **Pending**. |
-| **Objective** | A required title of 1–200 characters. |
-| **Success condition** | Optional plain text, up to 2,000 characters. |
-| **Failure condition** | Optional plain text, up to 2,000 characters. |
-| **Status** | **Pending**, **Succeeded**, or **Failed**. Set manually in the saved editor and persist with **Save Changes**. The roster displays the saved status. |
-| **Remove objective** | Removes that objective from this draft. Other variants keep their copies. |
+| **Saved encounter** | Initially **Choose a saved encounter**. Choose a saved combat roster containing creatures. Copies its creature quantities into this reinforcement; every creature must be allowed by Configure Sources. Guided situations are excluded. |
+| **Arrival round** | Core number control, whole number 1–10,000; default 1. The native combat round when these creatures first arrive. Choose an upcoming round if combat is already underway. |
+| **Quantity (roster copies)** | Core number control, whole number 1–100; default 1. Number of copies of the selected roster per arrival. The card displays the resulting **creatures per arrival** total; each arrival must contain 1–200 creatures. |
+| **Repeat** | Opens optional repeating-arrival controls. Opening this section alone does not enable repeats. |
+| **Repeat this reinforcement** | Off for a new card, so it arrives once. Checking starts at two total arrivals and reveals the timing fields below. Unchecking resets the total to one arrival. |
+| **Total arrivals** | When repeating, whole number 1–100; initial checked value 2. Includes the first arrival. |
+| **Rounds between arrivals** | When repeating, whole number 1–10,000; default 1. Interval between scheduled arrival rounds; 1 means every round. |
+| **Remove reinforcement** | Trash icon removes that card from the draft. Already scheduled arrivals remain in Mass Combat. |
 
-For example, **Protect the bridge** might succeed when the party prevents the courier crossing through round three and fail if the courier reaches the far bank. Record **Succeeded** or **Failed** after resolving that fiction. Conditions are GM notes; they do not automatically award XP, treasure, or decide a combat outcome.
+For example, a saved roster of four Skeletons with Quantity 2 produces eight Skeletons per arrival. Arrival round 2, Total arrivals 3, and Rounds between arrivals 2 schedules eight creatures at rounds 2, 4, and 6.
 
-### Reinforcement Waves
+Changing the source saved encounter does not automatically alter existing reinforcement snapshots. Select the saved encounter again to refresh its roster. Existing snapshots remain usable if the source saved encounter was deleted; choose another save to replace the creatures. Reinforcements copy creatures only; they do not recursively load another encounter’s reinforcements.
 
-**Add Wave** creates a draft named **Reinforcements**. Choose its **Saved encounter** from saved combat rosters containing creatures. Guided situations are excluded. The choice copies that saved encounter's last saved active roster and shows its creature quantities, using the same quantity handling as Mass Combat. Configure Sources must allow every creature. A saved encounter is required before saving a new wave. Existing wave snapshots remain usable even if their source save was deleted; choose another save to replace their creatures. Editing the source later does not change a stored wave snapshot; select it again to refresh the roster. Waves do not recursively include another encounter's wave definitions.
+### Loading and existing data
 
-| Field or action | Values and default |
-| --- | --- |
-| **Saved encounter** | Initially **Choose a saved encounter** for a new wave. Required to populate its creature roster; uses the selected save's quantities. |
-| **Wave name** | Required, 1–100 characters; starts at **Reinforcements**. |
-| **Start round** | Whole number 1–10,000; default 1. Native combat round when the first deployment is due. |
-| **Deployments** | Whole number 1–100; default 1. Number of arrivals. |
-| **Round interval** | Whole number 1–10,000; default 1. Gap in combat rounds between arrivals. An interval of 1 means every round; Mass Combat shows this as zero skipped rounds. |
-| **Creature multiplier** | Whole number 1–100; default 1. Applied to each member's count for every deployment. Each deployment must contain 1–200 creatures after multiplication. |
-| **Remove wave** | Removes the wave from this draft. Already queued snapshots remain in Mass Combat. |
-| **Queue Waves** | Appears on the roster when the selected option has waves. Save the encounter changes, view a scene, and create/select its combat first. Queues this option's waves through the existing Mass Combat scheduler. |
+Use **Load Reinforcements** on the saved roster, or select the encounter under **Mass Combat → Reinforcements → Saved Encounter** and click **Load Reinforcements**. Both actions use the same schedule and duplicate protection. Place starting creatures separately with **Place Monsters**. A viewed scene and native combat on it are required.
 
-For example, Start round 2, Deployments 3, and Round interval 2 schedules arrivals at rounds 2, 4, and 6. Choose an upcoming round if combat is already underway. The scheduler uses its existing native initiative slots, controller ownership, pause controls, and interrupted-deployment recovery.
+Existing scheduled waves retain timing, quantities, progress, and paused state. Loading adds definitions alongside them. A manually created older wave has no saved-plan identity and could duplicate an equivalent new reinforcement; remove the older definition before replacing it. Repeating a load of the same saved reinforcement does not add a duplicate. To load a changed definition again, remove its previous scheduled entry first. Renaming with Save Changes preserves its identity; Save Encounter with a different name creates an independent copy.
 
-Queue Waves is safe to retry: the same saved plan, variant, and wave has one queue identity. Base waves and alternative waves have separate identities. Queued creature counts and schedules are snapshots; edit or remove their entries in Mass Combat when changing an existing schedule. To queue an edited definition again, remove the previous queued entry first. Renaming with **Save Changes** preserves queue identities. Using the roster's **Save Encounter** action with a different name creates an independent copy with its own queue identity.
-
-In Mass Combat, **Saved Encounter** and **Variant** select a saved plan and **Load Waves** schedules its reinforcement definitions. The roster's **Queue Waves** action schedules those same definitions. Both share duplicate protection. Neither action places the starting roster; use **Place Monsters** separately.
-
-### Saving and existing encounters
-
-New encounters save to private world journals using **Save Encounter**. Thereafter, **Edit Saved Encounter** and **Save Changes** update that same journal, including when renaming it. The roster's separate **Save Encounter** action still updates the existing journal for the same name or creates a copy for a different name. Saving retains the base plan, all named variants, objective conditions/statuses, and wave definitions. Old saved rosters remain readable; their existing creature counts are kept and a plan begins empty until edited. No migration rewrites existing journals or scene schedules.
+Old saved encounters remain readable. Existing internal plan data is retained, including preparation from the earlier prototype, but no objective or variant controls are shown. Existing journals, notes, pages, ownership, and scene schedules are not deleted or rewritten by opening the editor.

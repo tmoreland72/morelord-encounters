@@ -1357,11 +1357,9 @@ export function refreshEncounterPlanQueueControls() {
 function planPanel(encounter) {
   const plan=encounterPlan(encounter),selected=activePlanOption(plan),escape=value=>foundry.utils.escapeHTML(String(value??''));
   const panel=document.createElement('section');panel.className='ml-card ml-stack';panel.dataset.mlEncountersPlan='true';
-  panel.innerHTML=`<h2>Encounter Plan</h2><label><span>Variant</span><select data-plan-field="variant"><option value="" ${!plan.activeVariantId?'selected':''}>Base encounter</option>${plan.variants.map(variant=>`<option value="${escape(variant.id)}" ${variant.id===plan.activeVariantId?'selected':''}>${escape(variant.name)}</option>`).join('')}</select></label>
-    <h3>Objectives</h3>${selected.objectives.map(objective=>`<article class="ml-surface ml-stack"><strong>${escape(objective.name)}</strong>${objective.success?`<p><strong>Success:</strong> ${escape(objective.success)}</p>`:''}${objective.failure?`<p><strong>Failure:</strong> ${escape(objective.failure)}</p>`:''}<span class="ml-status" data-tone="${objective.status==='succeeded'?'success':objective.status==='failed'?'danger':'muted'}">${escape(objective.status[0].toUpperCase()+objective.status.slice(1))}</span></article>`).join('')||'<p>No objectives yet.</p>'}
-    ${selected.waves.length?`<h3>Reinforcement Waves</h3>${selected.waves.map(wave=>`<p><strong>${escape(wave.name)}</strong> · Round ${wave.round} · ${wave.repeats} deployment(s) · Every ${wave.interval} round(s) · ${wave.members.reduce((sum,member)=>sum+member.count,0)*wave.multiplier} creatures</p>`).join('')}`:''}
-    ${encounter.planDirty?'<p class="ml-text" data-tone="warning">Unsaved plan changes. Use Save Encounter to keep them.</p>':''}
-    <div class="ml-actions"><button type="button" data-morelord-action="plan-edit">Edit Saved Encounter</button>${selected.waves.length?'<button type="button" data-morelord-action="plan-queue-waves">Queue Waves</button>':''}</div>`;
+  panel.innerHTML=`${encounter.gmNotes?`<h2>Notes</h2><p>${escape(encounter.gmNotes).replaceAll('\n','<br>')}</p>`:''}
+    ${selected.waves.length?`<h2>Reinforcements</h2>${selected.waves.map(wave=>`<p><strong>${escape(wave.name)}</strong> · Arrives round ${wave.round} · ${wave.members.reduce((sum,member)=>sum+member.count,0)*wave.multiplier} creatures${wave.repeats>1?` · ${wave.repeats} arrivals, every ${wave.interval} rounds`:''}</p>`).join('')}`:''}
+    <div class="ml-actions"><button type="button" data-morelord-action="plan-edit">Edit Saved Encounter</button>${selected.waves.length?'<button type="button" data-morelord-action="plan-queue-waves">Load Reinforcements</button>':''}</div>`;
   const queue=panel.querySelector('[data-morelord-action="plan-queue-waves"]');
   if(queue)setDisabled(queue,planQueueDisabledReason(encounter));
   return panel;
@@ -1387,17 +1385,6 @@ export async function handleEncounterPlanAction(button) {
   try{const waves=await queueEncounterPlanWaves(canvas.scene,encounter);ui.notifications.info(`${waves.length} wave(s) queued. Review them in Mass Combat.`);}
   finally{queuingPlans.delete(encounter);if(button.isConnected)setDisabled(button,planQueueDisabledReason(encounter));}
 }
-export function updateEncounterPlanField(input) {
-  if(!game.user?.isGM)return;
-  const roster=input.closest('.ml-encounters-roster'),encounter=rosterContexts.get(roster?.dataset.encounterId);
-  if(!encounter)return;
-  const plan=encounterPlan(encounter);
-  if(input.dataset.planField==='variant'){
-    plan.activeVariantId=input.value||null;applyEncounterPlan(encounter,plan);
-  }else return;
-  refreshPlanRoster(roster,encounter);
-}
-
 function refreshSavedEncounterCards(id) {
   const entry=getSavedEncounters().find(entry=>entry.id===id);if(!entry)return;
   for(const radio of document.querySelectorAll('[name="savedEncounterId"]')){
@@ -1413,8 +1400,8 @@ function openSavedEncounterEditor(encounter) {
   if(existing?.rendered){if(existing.encounter.savedEncounterId!==encounter.savedEncounterId)throw Error('Close the current saved encounter editor before editing another.');existing.bringToFront();return existing;}
   return new EncounterPlanApp(encounter,{
     editCreatures:members=>configureEncounter({initial:{...getDefaultEncounterConfiguration(),encounterSource:'custom',sourceIds:encounter.sourceIds?.length?encounter.sourceIds:getLastEncounterSources(),partyUuids:encounter.partyUuids??getDefaultEncounterConfiguration().partyUuids},initialMembers:members,customOnly:true,configurationId:'morelord-encounters-plan-configure'}),
-    onSave:async(plan,name)=>{
-      const candidate=applyEncounterPlan({...encounter,name},plan);
+    onSave:async(plan,name,gmNotes)=>{
+      const candidate=applyEncounterPlan({...encounter,name,gmNotes},plan);
       const saved=await updateSavedEncounter(encounter.savedEncounterId,name,candidate);
       Object.assign(encounter,saved.encounter,{planDirty:false});applyEncounterPlan(encounter,saved.encounter.plan);
       for(const [id,opened]of rosterContexts){

@@ -12,6 +12,10 @@ export function combatRosterMembers(encounter) {
 function snapshot(name, encounter) {
   const saved = encounter.kind === 'guided' ? structuredClone({...encounter,name})
     : {name,kind:'roster',members:combatRosterMembers(encounter)};
+  if(encounter.gmNotes!==undefined){
+    if(typeof encounter.gmNotes!=='string'||encounter.gmNotes.length>10000)throw Error('Notes must contain at most 10,000 characters.');
+    saved.gmNotes=encounter.gmNotes;
+  }
   delete saved.savedEncounterId;delete saved.planDirty;
   if (encounter.plan) saved.plan=normalizeEncounterPlan(encounter.plan);
   return saved;

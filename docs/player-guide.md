@@ -40,6 +40,6 @@ The [GM Manual](gm-manual.md) explains installation, configuration, encounter-bu
 Mass Combat is GM-only. Your GM can deploy saved encounter rosters on their own initiative turns during scheduled rounds and resolve batches of ordinary attacks. It sends no player roll requests. Continue normal character turns unless your GM instructs otherwise.
 
 
-## Encounter objectives and variants (next update after 0.4.6)
+## Saved encounter notes and reinforcements (next update after 0.4.6)
 
-Editing saved encounters, objectives, their success/failure conditions and status, named variants, and reinforcement preparation are GM-only. The GM can explain the encounter objective during play and record its outcome. Preparing or switching a variant does not expose the GM plan to players. Creatures enter the scene through the existing placement and native Mass Combat wave workflows.
+Saved encounter editing, Notes, and reinforcement preparation are GM-only. Notes are not posted to player chat or shared automatically. Creatures enter the scene through existing placement and native Mass Combat reinforcement workflows; player turns remain unchanged.

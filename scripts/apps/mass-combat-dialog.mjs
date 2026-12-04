@@ -23,7 +23,7 @@ export async function mountMassCombat(form) {
     operation++;busy=false;draft={showGroupAttacks:false};activeTurn=undefined;
     if(review){const resolve=review.resolve;review=null;resolve(null);}
   };
-  const readDraft = data => Object.fromEntries([...data].filter(([name])=>['encounterId','variantId','waveId','attackerGroup','targetGroup'].includes(name)));
+  const readDraft = data => Object.fromEntries([...data].filter(([name])=>['encounterId','waveId','attackerGroup','targetGroup'].includes(name)));
   const groups = () => attackGroups(scene);
   const targets = () => attackTargets(scene,groups().find(g=>g.key===draft.attackerGroup)?.tokens ?? []);
   const attacks = createMassCombat('morelord-encounters', {
@@ -39,10 +39,9 @@ export async function mountMassCombat(form) {
   });
   const content = () => {
     const state = waveStatus(scene);
-    const saved=getSavedEncounters().filter(entry=>entry.encounter.kind!=='guided'&&entry.encounter.plan&&[entry.encounter.plan.base,...entry.encounter.plan.variants].some(option=>option.waves.length)).sort((a,b)=>a.name.localeCompare(b.name));
+    const saved=getSavedEncounters().filter(entry=>entry.encounter.kind!=='guided'&&entry.encounter.plan&&activePlanOption(entry.encounter.plan).waves.length).sort((a,b)=>a.name.localeCompare(b.name));
     const selectedEncounter=saved.find(entry=>entry.id===draft.encounterId);
     const selectedPlan=selectedEncounter?encounterPlan(selectedEncounter.encounter):null;
-    if(selectedPlan){selectedPlan.activeVariantId=draft.variantId||null;if(!selectedPlan.variants.some(variant=>variant.id===selectedPlan.activeVariantId))selectedPlan.activeVariantId=null;}
     const plannedWaves=selectedPlan?activePlanOption(selectedPlan).waves:[];
     const available = groups();
     const candidate = game.combats.get(state.combatId) ?? game.combats.viewed ?? game.combat;
@@ -64,11 +63,12 @@ export async function mountMassCombat(form) {
         <div class="ml-actions">${actionButton('remove','Remove Wave')}${state.pending ? actionButton('deploy', 'Resume Wave') : ''}${actionButton('wave-enabled',selectedWave?.paused?'Enable Wave':'Pause Wave')}${actionButton('pause-all','Pause All Waves')}${actionButton('enable-all','Enable All Waves')}</div>
         <p>Pause Wave and Enable Wave apply to the selected card. All Waves controls apply to the entire schedule.</p>
         </section>` : ''}
-        <section data-mass-section="prepare"><h2>Load Encounter Waves</h2><p>Choose a saved encounter and variant to load its reinforcement schedule. Place its starting roster separately.</p>
+        <section data-mass-section="prepare"><h2>Reinforcements</h2><p>Choose a saved encounter to load its reinforcements. Place its starting creatures separately.</p>
         <label class="ml-setting-row"><span>Saved Encounter</span><select name="encounterId"><option value="">Choose a saved encounter with waves</option>${saved.map(entry=>`<option value="${e(entry.id)}">${e(entry.name)}</option>`).join('')}</select></label>
-        <label class="ml-setting-row"><span>Variant</span><select name="variantId"><option value="">Base encounter</option>${selectedPlan?.variants.map(variant=>`<option value="${e(variant.id)}">${e(variant.name)}</option>`).join('')??''}</select></label>
+
+        ${selectedEncounter?.encounter.gmNotes?`<section class="ml-surface ml-stack"><h3>Notes</h3><p>${e(selectedEncounter.encounter.gmNotes).replaceAll('\n','<br>')}</p></section>`:''}
         ${plannedWaves.map(wave=>`<p><strong>${e(wave.name)}</strong> · Round ${wave.round} · ${wave.repeats} deployment(s) · Every ${wave.interval} round(s) · ${wave.members.reduce((sum,member)=>sum+member.count,0)*wave.multiplier} creatures</p>`).join('')||'<p class="ml-empty-message">No reinforcement waves in this selection.</p>'}
-        <div class="ml-actions">${actionButton('add', 'Load Waves')}</div>
+        <div class="ml-actions">${actionButton('add', 'Load Reinforcements')}</div>
         </section>
         ${combat?.started ? `<label class="ml-setting-row"><input type="checkbox" name="showGroupAttacks" ${draft.showGroupAttacks?'checked':''}><span class="ml-stack" data-gap="1">Show Group Attacks<small>Optional: resolve one attack at a time across living targets, cycling again when attackers outnumber targets. Preview before applying damage.</small></span></label>` : ''}
         ${combat?.started && draft.showGroupAttacks ? `<section data-mass-section="attacks"><h2>Group Attacks</h2><p>Resolve a group against an opposing actor or group.</p><div class="ml-stack">${selector("attackerGroup","Attack Group",available)}${selector("targetGroup","Attack Target",targetOptions)}</div><div class="ml-actions">${actionButton('resolve', 'Attack Targets')}${actionButton('apply', 'Apply Damage')}</div></section>` : ''}
@@ -77,7 +77,7 @@ export async function mountMassCombat(form) {
   };
   const plannedSelectionHasWaves=()=>{
     const entry=getSavedEncounters().find(entry=>entry.id===draft.encounterId);if(!entry?.encounter.plan)return false;
-    const plan=encounterPlan(entry.encounter);plan.activeVariantId=draft.variantId||null;
+    const plan=encounterPlan(entry.encounter);
     return Boolean(activePlanOption(plan)?.waves.length);
   };
   const refresh = () => {
@@ -116,7 +116,7 @@ export async function mountMassCombat(form) {
       let reason=busy && !button.dataset.action.startsWith('mass-review-')?'Wait for the current action to finish.':'';
       if(button.dataset.action==='mass-apply' && !game.user.getFlag?.('morelord-encounters','massCombat')?.pendingId)reason='Resolve an attack preview first.';
       if(button.dataset.action==='mass-resolve' && (!draft.attackerGroup || !draft.targetGroup))reason='Choose an Attack Group and Attack Target first.';
-      if(!reason && button.dataset.action==='mass-add' && !plannedSelectionHasWaves())reason='Choose a saved encounter and variant with reinforcement waves.';
+      if(!reason && button.dataset.action==='mass-add' && !plannedSelectionHasWaves())reason='Choose a saved encounter with reinforcements.';
       if(!reason && button.dataset.action==='mass-pause-all' && !waveStatus(scene).waves.some(w=>!w.paused))reason='All waves are already paused.';
       if(!reason && button.dataset.action==='mass-enable-all' && !waveStatus(scene).waves.some(w=>w.paused))reason='All waves are already enabled.';
       core.ui.setDisabled(button,reason);
@@ -144,7 +144,7 @@ export async function mountMassCombat(form) {
       if(action==='add'){
         const entry=getSavedEncounters().find(entry=>entry.id===draft.encounterId);
         if(!entry)throw Error('Choose a saved encounter.');
-        entry.encounter.savedEncounterId=entry.id;entry.encounter.plan.activeVariantId=draft.variantId||null;
+        entry.encounter.savedEncounterId=entry.id;
         const waves=await queueEncounterPlanWaves(scene,entry.encounter);draft.waveId=waves[0]?.id;
       }
       if(action==='remove')await removeWave(scene,draft.waveId);
@@ -169,8 +169,7 @@ export async function mountMassCombat(form) {
     draft={...draft,...readDraft(new FormData(panel.closest('form')))};
     review?.onChange?.(event,panel);
     if(event.target.name==='showGroupAttacks')draft.showGroupAttacks=event.target.checked;
-    if(event.target.name==='encounterId')draft.variantId='';
-    if(['encounterId','variantId','attackerGroup','waveId','showGroupAttacks'].includes(event.target.name))refresh();
+    if(['encounterId','attackerGroup','waveId','showGroupAttacks'].includes(event.target.name))refresh();
   });
   const hooks=['updateToken','createToken','deleteToken','updateCombat','deleteCombat','updateScene','deleteJournalEntry','createJournalEntry','updateJournalEntry'].map(name=>[name,Hooks.on(name,(document,changes)=>{
     const ended=(name==='deleteCombat' || (name==='updateCombat' && Object.hasOwn(changes,'round') && !(document.round>0))) && combatUsesScene(document,scene);

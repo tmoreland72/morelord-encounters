@@ -72,3 +72,14 @@ test('saving plans preserves variants and updates only the selected journal flag
  assert.equal(data.get(saved.id).getFlag('morelord-encounters','savedEncounter').notes[0].text,'Keep legacy campaign preparation.');
  assert.equal(getSavedEncounters()[0].encounter.plan.variants[0].members[0].count,3);
 });
+
+
+test('GM notes persist independently of legacy published notes and reject oversized input',async()=>{
+ globalThis.game={user:{isGM:true}};let payload;
+ globalThis.JournalEntry={create:async data=>{payload=data;return {id:'saved',...data};}};
+ const encounter={kind:'roster',members:[{uuid:'Actor.guard',count:2}],gmNotes:'Ambush at dusk.\nKeep a reserve.',notes:[{text:'Legacy detail'}]};
+ const saved=await saveEncounter('Bridge',encounter);assert.equal(saved.encounter.gmNotes,encounter.gmNotes);
+ assert.equal(payload.ownership.default,0);assert.equal(encounter.notes[0].text,'Legacy detail');
+ await assert.rejects(saveEncounter('Too long',{...encounter,gmNotes:'a'.repeat(10001)}),/Notes/);
+ game.user.isGM=false;assert.throws(()=>getSavedEncounters(),/Only GMs/);
+});

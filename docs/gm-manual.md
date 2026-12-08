@@ -4,7 +4,7 @@ description: Install, configure, and use Morelord Encounters in a D&D 5e world.
 slug: morelord-encounters/gm-manual
 product: morelord-encounters
 audience: game-master
-version: 0.4.6
+version: 0.5.0
 foundry: 14
 order: 10
 ---
@@ -382,7 +382,7 @@ Use the matching updated Morelord Core build; Game Master is optional. Waves req
 Combined attack and save: an imported item with one attack and an on-hit saving throw appears once in **Attack**. Resolve rolls attacks first and rolls the attached native save only on hits. A save with no damage is valid; it reports passed/failed saves without adding damage. First-hit-per-turn text limits the rider to one save per target in that batch. Non-damage effects (including contamination) remain GM-controlled. Keep a creature type’s full attack sequence in one batch; splitting it into batches repeats that first-hit limit. An unambiguous Multiattack description naming/linking that weapon supplies **Attacks per troop** automatically (for example, two blasts defaults to 2). Check or edit this field for optional attacks, replacements, and mixed-weapon routines; resolve different weapons in separate batches. Attached saving throws count toward the 500-roll limit and share the attack’s preview/application.
 
 
-## Saved encounter notes and reinforcements (next update)
+## Saved encounter notes and reinforcements (version 0.5.0)
 
 These changes are in development after version 0.4.6. All editing and notes are GM-only. Save a generated encounter first, then click **Edit Saved Encounter** on its Saved Encounters card or open roster.
 

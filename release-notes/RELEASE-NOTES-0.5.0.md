@@ -2,6 +2,8 @@
 
 ## What Changed
 
+### Improvements
+
 - Add Edit Saved Encounter to update names, GM-only Notes, starting creatures, and reinforcements while preserving journal IDs and pages.
 - Simplify reinforcement setup to cards selecting a saved roster, arrival round, and quantity, with optional Repeat settings.
 - Remove objective and variant controls; preserve existing stored prototype data for compatibility.

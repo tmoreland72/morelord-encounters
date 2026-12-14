@@ -425,3 +425,11 @@ In **Mass Combat → Load Encounter**, choose **Saved Encounter** and click **Lo
 Existing scheduled waves retain timing, quantities, progress, and paused state. Loading adds definitions alongside them. A manually created older wave has no saved-plan identity and could duplicate an equivalent new reinforcement; remove the older definition before replacing it. Repeating a load of the same saved reinforcement does not add a duplicate. To load a changed definition again, remove its previous scheduled entry first. Renaming with Save Changes preserves its identity; Save Encounter with a different name creates an independent copy.
 
 Old saved encounters remain readable. Existing internal plan data is retained, including preparation from the earlier prototype, but no objective or variant controls are shown. Existing journals, notes, pages, ownership, and scene schedules are not deleted or rewritten by opening the editor.
+
+## Creature source copies (development preview)
+
+This section describes unreleased development behavior. In **Encounter Source**, choose the world and server sources you want to include. **World Actors — All World NPCs** includes eligible world NPCs; **World Actors (No Source Book)** narrows that selection to NPCs without a source book. Book-specific imported sources remain available.
+
+Same-name creatures stay separate. **World** identifies an Actor stored in the world; **Server** identifies a compendium entry. The origin appears beside the existing book/source text in source choices, creature search results, selected rosters, and creature cards. For example, selecting both sources can show a Server Urban Ranger and two World Urban Rangers with different CRs. Selecting only the server source shows its server entry without substituting a world Actor. Overlapping source choices do not list the same UUID twice.
+
+Each entry keeps its own name, CR, statistics, and UUID. Adding it, opening its sheet, saving a roster, dragging it, or using **Place Monsters** uses the exact copy selected. **Configure Sources** and module source selections still control eligibility; duplicates do not bypass either filter. Existing saved Actor references are unchanged.

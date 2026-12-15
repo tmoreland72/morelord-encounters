@@ -1,0 +1,15 @@
+{
+  "suite": "encounters-world-actors",
+  "world": "dev1",
+  "foundry": "14.371",
+  "system": "6.1.2",
+  "results": [
+    {
+      "id": "encounters.imported-actor-priority-and-custom-encounters",
+      "status": "pass",
+      "durationMs": 13170
+    }
+  ],
+  "ok": true,
+  "overlay": false
+}

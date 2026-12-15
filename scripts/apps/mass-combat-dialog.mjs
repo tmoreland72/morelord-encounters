@@ -181,7 +181,20 @@ export async function mountMassCombat(form) {
   const app=[...foundry.applications.instances.values()].find(app=>app.id==='morelord-encounters-configure');
   const dispose=()=>{if(review){review.resolve(null);review=null;}for(const [name,id] of hooks)Hooks.off(name,id);panels.delete(form);};
   app?.addEventListener('close',dispose,{once:true});
-  const controller={panel,refresh,dispose};
+  const controller={panel,refresh,dispose, async loadEncounter(id) {
+    const deadline = Date.now() + 15000;
+    while (busy && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 40));
+    if (busy) throw Error('Mass Combat is still updating.');
+    const entry = getSavedEncounters().find(entry => entry.id === id);
+    if (!entry || entry.encounter.kind === 'guided') throw Error('Choose a saved combat encounter.');
+    busy = true;
+    try {
+      draft.encounterId = entry.id;
+      entry.encounter.savedEncounterId = entry.id;
+      const waves = await queueEncounterPlanWaves(scene, entry.encounter, {includeStartingRoster: true});
+      draft.waveId = waves[0]?.id;
+    } finally { busy = false; refresh(); }
+  }};
   panels.set(form,controller);
   busy=true;
   try{await synchronizeMobTurns(scene);await attacks.massCombat('reconcile');}catch(error){ui.notifications.error(error.message);}finally{busy=false;}

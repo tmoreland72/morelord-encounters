@@ -1,0 +1,16 @@
+{
+  "suite": "encounters-world-actors",
+  "world": "dev1",
+  "foundry": "14.371",
+  "system": "6.1.2",
+  "results": [
+    {
+      "id": "encounters.imported-actor-priority-and-custom-encounters",
+      "status": "fail",
+      "reason": "Actor sheet opened behind the primary Encounters page.",
+      "durationMs": 9396
+    }
+  ],
+  "ok": false,
+  "overlay": false
+}

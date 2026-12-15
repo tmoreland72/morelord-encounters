@@ -19,3 +19,5 @@ export function normalizeEncounterConfiguration(value = {}) {
     ...(value.guidance || encounterSource === "guided" ? { guidance: normalizeGuidance(value.guidance) } : {}),
     ...(encounterSource === "saved" ? { savedEncounterId: String(value.savedEncounterId ?? "").trim() } : {}) };
 }
+
+export function encounterDifficultyChoices(){return DIFFICULTIES.map(id=>({id,name:id==='medium'?'Standard':id[0].toUpperCase()+id.slice(1)}));}

@@ -2,6 +2,7 @@ import { openMassCombat } from './apps/mass-combat-dialog.mjs';
 import { registerMassCombatHooks } from './services/mass-combat-service.mjs';
 import {
   configureEncounter,
+  adjustRosterNpcFromButton,
   placeMonstersFromButton,
   deleteSavedEncounterFromButton,
   editSavedEncounterFromButton,
@@ -22,7 +23,7 @@ import { registerSettings } from "./core/settings.mjs";
 import { MODULE_ID, PRODUCT_SLUG } from "./domain/constants.mjs";
 import { CoreAccessService } from "./services/core-access-service.mjs";
 import { refreshOpenEncounterLists } from "./apps/encounter-builder-dialog.mjs";
-import { registerConfigureSourcesRefresh } from "./services/system-pack-access.mjs";
+import { registerConfigureSourcesRefresh, isEncounterUuidAllowed } from "./services/system-pack-access.mjs";
 
 Hooks.once("init", () => {
   registerSettings();
@@ -50,14 +51,17 @@ document.addEventListener("click", event => {
   if (customTarget) {
     event.preventDefault();
     event.stopPropagation();
-    try { updateCustomEncounterFromButton(customTarget); }
-    catch (error) {
+    void Promise.resolve().then(()=>updateCustomEncounterFromButton(customTarget)).catch(error => {
       console.error(`${MODULE_ID} | Could not update custom encounter`, error);
       ui.notifications.error(error.message);
-    }
+    });
     return;
   }
   if (!target) return;
+  if (target.dataset.morelordAction === 'adjust-roster-npc') {
+    event.preventDefault();event.stopPropagation();
+    void adjustRosterNpcFromButton(target).catch(error=>ui.notifications.error(error.message));return;
+  }
   if(target.dataset.morelordAction==='edit-saved-encounter'){
     event.preventDefault();event.stopPropagation();
     try{editSavedEncounterFromButton(target);}catch(error){ui.notifications.error(error.message);}return;
@@ -131,6 +135,7 @@ document.addEventListener("click", event => {
   if (target.dataset.morelordAction === "open-encounter-actor") {
     event.preventDefault();
     event.stopPropagation();
+    if (!isEncounterUuidAllowed(target.dataset.uuid)) return ui.notifications.warn("This creature is disabled in Configure Sources.");
     void fromUuid(target.dataset.uuid).then(actor => actor?.sheet?.render(true));
   }
 }, true);

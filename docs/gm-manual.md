@@ -4,12 +4,14 @@ description: Install, configure, and use Morelord Encounters in a D&D 5e world.
 slug: morelord-encounters/gm-manual
 product: morelord-encounters
 audience: game-master
-version: 0.5.0
+version: 0.6.0
 foundry: 14
 order: 10
 ---
 
 # Morelord Encounters: Game Master Manual
+
+Encounters' setup, custom builder, generated choices, and final roster use ordinary Foundry windows. Focus a window to bring it forward; Actor sheets and other windows opened from Encounters can appear above it. These pages can be minimized from the window menu. Game Master's always-on-top tray behavior is unchanged.
 
 ## Requirements
 
@@ -141,6 +143,14 @@ A working notification appears while monsters are loaded, encounters are generat
 
 Choose **Custom Encounters**, verify the party and monster sources, then continue to the monster browser. Search and numeric filters appear first, with minimum and maximum CR paired together and minimum AC and HP paired beneath them. Creature type, size, terrain (when supplied by the source), and source values each cycle through Any, Include, and Exclude; source options appear at the bottom of the filter pane. Click a monster to open its Actor sheet, select the plus button to add it to the roster, and use the roster controls to change its quantity or remove it.
 
+Choose **World Actors — All World NPCs** in **Encounter Source** to include every eligible world NPC, including imported adventure creatures. Book-specific choices are also available and marked **Imported Actors**. **World Actors (No Source Book)** includes only NPCs without a source book. For example, import the Dungeons of Drakkenheim adventure, select **Dungeons of Drakkenheim — Imported Actors**, and search for **Urban Ranger** or **Chaplain**. Custom encounters include friendly and neutral NPCs; random encounters retain their existing creature eligibility filter. Browsing does not import anything or change existing Actors.
+
+The creature catalog keeps every eligible entry from the selected sources. Same-name creatures remain separate: **World** means an Actor stored in this world; **Server** means an Actor stored in a compendium. These labels appear beside the existing book/source text in source choices, creature search results, selected rosters, and creature cards. For example, selecting both a book’s server source and its imported world source can show a Server Urban Ranger plus two World Urban Rangers at their own CRs. Selecting only the server source shows its server entry; no world Actor is silently substituted. Overlapping source choices do not repeat the same UUID.
+
+Each entry retains its own name, CR, statistics, and UUID. Sheets, saved rosters, dragging, and **Place Monsters** use the exact entry you selected. Existing saved Actor references remain unchanged. Configure Sources and your module source selections still control eligibility.
+
+D&D 5e **Configure Sources** still applies. An imported Actor's recorded original compendium must be allowed. When that reference is absent, a recognized source book follows its Actor or Adventure compendiums; disabling all matching containers excludes its imported copies. Source books with no identifiable installed container and NPCs without a source book remain world content. Account access and the selected **Encounter Source** choices still limit available books. Imported source cards have no compendium-opening action because they refer to world Actors.
+
 The live rating changes between **Easy**, **Standard**, **Hard**, and **Deadly** as total monster XP crosses the 2024 D&D encounter budgets. Encounters below the Moderate budget remain Easy; Standard begins at Moderate, Hard begins at High, and Deadly begins at 150 percent of High. The 2024 rules do not apply a multiple-creature XP multiplier. The builder shows progress toward the next tier and the total XP represented by the roster. A warning, not an error, appears when the roster has more creatures than characters or when group abilities (a coven, Death Glare, Pack Tactics, or an aura) are stacked. Custom encounters use the same budgets and source access rules as generated encounters, but have no ten-creature cap. The GM controls the roster size.
 
 Select **Generate Encounter** when the roster is ready. The final screen uses the same draggable Actor links as generated encounters.
@@ -184,6 +194,20 @@ Morelord Encounters chooses creatures from the selected sources only. Boss Battl
 When a module declares one source book, inconsistent source labels on its individual creatures are consolidated into one source selector. Constructed compendiums that genuinely declare multiple books remain selectable book by book.
 
 Random Encounters limits generated rosters to ten creatures, and to fewer than that when the party is smaller. If the cap cannot spend the whole XP budget, it chooses tougher creatures rather than adding an unmanageable number of tokens. If every selected source is disabled or empty, the builder warns and does not fall back to a system SRD pack.
+
+## Adjusting NPC CR
+
+**Development preview:** these controls are available in the development build following release 0.5.0. They are not included in the published 0.5.0 package.
+
+Choose **Adjust CR** beside a creature in the custom builder or final roster. The **Adjust NPC CR** window starts at that creature's current CR. **Target CR** is read-only: **Step Down CR** and **Step Up CR** move through 0, 1/8, 1/4, 1/2, then whole ratings from 1 through 30. Controls at either limit are disabled with an explanation. The adjustment applies to every copy represented by that roster row.
+
+The **Statistic**, **Original**, and **Adjusted** columns immediately show prepared AC, maximum HP, proficiency bonus, ability modifiers, saving throws, skills, activity attack bonuses, saving throw DCs, and damage formulas. Changed values are bold. Ability scores stay the same; proficient saves and skills follow the new CR's proficiency bonus. The skill names in this preview use D&D system identifiers. **Reset Preview** returns to the starting CR and statistics. **Cancel** or closing the window discards the preview without creating an Actor.
+
+**Save Adjusted NPC** is disabled until the CR changes. It creates a private world NPC with a CR suffix in its name, preserves the source NPC, and replaces this roster row's Actor reference. It does not modify copies already on a scene, other roster rows, or other saved encounters. Dragging the adjusted link, opening its sheet, and **Place Monsters** use the new NPC. The custom builder updates its XP and difficulty immediately after saving; the final roster updates XP and, when its selected party is available, difficulty. Use **Save Encounter** afterward to retain the changed roster. Saved-plan reinforcements must be saved again before they can be queued. An adjusted Actor remains in the world even if you later discard the encounter; delete that copy manually if it is no longer wanted.
+
+Scaling is a Morelord estimate, not an official 2024 CR conversion. Maximum HP scales by `(target CR + 1) / (original CR + 1)`, rounded with a minimum of 1. AC changes by one third of the CR difference; attack bonuses and saving throw DCs change by half the difference, with symmetric rounding. Native proficiency changes are accounted for in calculated attacks. Standard damage dice counts and numeric flat bonuses scale by the square root of the HP ratio, rounding dice counts to at least one die. Custom damage formulas multiply their result by that factor and round down to a minimum of zero. Automatic ability damage bonuses, nonnumeric bonus formulas, healing, and ability scores are preserved. Damage rounding can leave a formula unchanged on an individual step.
+
+The warning always asks you to review spells, special abilities, effects, and descriptive text before play. Scripted damage, summon/cast references, conditions applied to targets, action counts, resistances, immunities, regeneration, and embedded numbers in descriptions are not rewritten. NPCs with class advancement or unusual effects need particular care. Moving more than three CR steps adds a **Large adjustments are less reliable** warning. Previewing and saving both respect **Configure Sources**; no new module setting is required.
 
 ## Selecting and placing an encounter
 
@@ -426,10 +450,15 @@ Existing scheduled waves retain timing, quantities, progress, and paused state. 
 
 Old saved encounters remain readable. Existing internal plan data is retained, including preparation from the earlier prototype, but no objective or variant controls are shown. Existing journals, notes, pages, ownership, and scene schedules are not deleted or rewritten by opening the editor.
 
-## Creature source copies (development preview)
+## Creature source copies
 
-This section describes unreleased development behavior. In **Encounter Source**, choose the world and server sources you want to include. **World Actors — All World NPCs** includes eligible world NPCs; **World Actors (No Source Book)** narrows that selection to NPCs without a source book. Book-specific imported sources remain available.
+In **Encounter Source**, choose the world and server sources you want to include. **World Actors — All World NPCs** includes eligible world NPCs; **World Actors (No Source Book)** narrows that selection to NPCs without a source book. Book-specific imported sources remain available.
 
 Same-name creatures stay separate. **World** identifies an Actor stored in the world; **Server** identifies a compendium entry. The origin appears beside the existing book/source text in source choices, creature search results, selected rosters, and creature cards. For example, selecting both sources can show a Server Urban Ranger and two World Urban Rangers with different CRs. Selecting only the server source shows its server entry without substituting a world Actor. Overlapping source choices do not list the same UUID twice.
 
 Each entry keeps its own name, CR, statistics, and UUID. Adding it, opening its sheet, saving a roster, dragging it, or using **Place Monsters** uses the exact copy selected. **Configure Sources** and module source selections still control eligibility; duplicates do not bypass either filter. Existing saved Actor references are unchanged.
+
+
+## Game Master Scenes
+
+In Game Master's Scenes form, **Encounter** offers **No Generated Encounter**, **Saved Encounter**, and **Random Encounter**. Saved Encounter opens the selected roster. Random Encounter uses the selected **Difficulty** and **Encounter Type**, your current default monster sources, and the chosen player characters. Play opens the generated roster so the GM can place its creatures. Game Master's independent **Auto Start Combat** prepares combat from pre-existing tokens and rolls NPC initiative; the GM places remaining tokens and starts round one.

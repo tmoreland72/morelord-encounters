@@ -7,14 +7,16 @@ import { openEncounterDocumentation } from '../services/encounter-documentation.
 import { openEncounterStories } from "./encounter-stories-dialog.mjs";
 import { customEncounterSelection } from "../domain/encounter-stories.mjs";
 import { actorIdentity } from "../../../morelord-core/scripts/ui/actor-identity.js";
-import {encounterCreatureCard} from "./encounter-creature-card.mjs";
+import {encounterCreatureCard, creatureSourceLabel} from "./encounter-creature-card.mjs";
+import {EncounterPageApp} from './encounter-page-app.mjs';
+import {openNpcScaling} from './npc-scaling-app.mjs';
 import {
   getDefaultEncounterConfiguration,
   getLastEncounterSources,
   setDefaultEncounterConfiguration,
   setLastEncounterSources
 } from "../core/settings.mjs";
-import { normalizeEncounterConfiguration } from "../domain/encounter-configuration.mjs";
+import { normalizeEncounterConfiguration, encounterDifficultyChoices } from "../domain/encounter-configuration.mjs";
 import { createFacetState, cycleFacetState, matchesFacet } from "../domain/custom-encounter-filters.mjs";
 import {
   buildCustomEncounter,
@@ -65,9 +67,10 @@ function sourceChoiceCard(source, checked) {
   const name = document.createElement("strong");
   name.textContent = source.label;
   const detail = document.createElement("small");
-  detail.textContent = source.packLabel || source.packId;
+  detail.textContent = `${source.packId === 'world' ? 'World' : 'Server'} · ${source.packLabel || source.packId}`;
   text.append(name, detail);
   label.append(text);
+  if (source.packId === 'world') return label;
   const open = document.createElement("button");
   open.type = "button";
   open.className = "ml-icon-button";
@@ -105,6 +108,31 @@ const rerollContexts = new Map();
 const customBuilderContexts = new Map();
 const rosterContexts = new Map();
 const queuingPlans = new WeakSet();
+
+export async function adjustRosterNpcFromButton(button) {
+  const roster = button.closest('.ml-encounters-roster');
+  const encounter = rosterContexts.get(roster?.dataset.encounterId);
+  const index = Number(button.dataset.memberIndex);
+  const member = encounter?.members[index];
+  if (!member) throw Error('That encounter creature is unavailable.');
+  return openNpcScaling(member, async adjusted => {
+    if (!roster.isConnected || encounter.members[index] !== member) throw Error('The roster changed. Reopen the CR adjustment.');
+    const members = await catalogService.hydrateRosterMembers(encounter.members, []);
+    members[index] = {...members[index],...adjusted};
+    encounter.members = members;
+    if (encounter.plan) {
+      activePlanOption(encounter.plan).members[index] = {...activePlanOption(encounter.plan).members[index],...adjusted};
+      encounter.planDirty = true;
+    }
+    if (encounter.savedEncounterId) encounter.planDirty = true;
+    const selected = new Set(encounter.partyUuids ?? []);
+    const party = catalogService.partyCandidates().filter(actor=>selected.has(actor.uuid));
+    const rated = buildCustomEncounter(members.map(entry=>({...entry,count:encounter.published?entry.rolledQuantity??entry.count:entry.count})),party);
+    for (const key of ['totalXp','creatureCount','warnings']) encounter[key] = rated[key];
+    if (party.length) {encounter.difficulty=rated.difficulty;encounter.budget=rated.budget;}
+    refreshPlanRoster(roster,encounter);
+  });
+}
 
 export function updateGuidedEncounterFromInput(input) {
   const roster = input.closest(".ml-encounters-roster");
@@ -352,7 +380,9 @@ export async function waitForEncounterDialog(config, options = {}) {
       });
     }
   }
-  const promise = foundry.applications.api.DialogV2.wait(config, options);
+  const promise = config.window.minimizable
+    ? EncounterPageApp.wait(config)
+    : foundry.applications.api.DialogV2.wait(config, options);
   const resetScroll = (attempt = 0) => requestAnimationFrame(() => {
     const windowElement = (config.id ? document.getElementById(config.id) : null)
       ?? config.content?.closest?.(".application");
@@ -492,10 +522,10 @@ async function configure(initial, title, { customOnly = false, dialogId = 'morel
   difficultyText.textContent = localize("Difficulty");
   const difficulty = document.createElement("select");
   difficulty.name = "difficulty";
-  for (const value of ["easy", "medium", "hard", "deadly"]) {
+  for (const {id:value,name} of encounterDifficultyChoices()) {
     const option = document.createElement("option");
     option.value = value;
-    option.textContent = value === "medium" ? "Standard" : value[0].toUpperCase() + value.slice(1);
+    option.textContent = name;
     option.selected = value === saved.difficulty;
     if (option.selected) option.setAttribute("selected", "selected");
     difficulty.append(option);
@@ -647,7 +677,8 @@ async function configure(initial, title, { customOnly = false, dialogId = 'morel
   const result = await waitForEncounterDialog({
     id: dialogId,
     classes: ["ml-window", "ml-encounters-module", "ml-encounters-dialog"],
-    window: { title: title ?? localize("Configure"), icon: "fa-solid fa-hydra" },
+    window: { title: title ?? localize("Configure"), icon: "fa-solid fa-hydra", minimizable: true },
+    modal: false,
     position: { width: 720, height: Math.max(480, Math.min(window.innerHeight - 80, 900)) },
     content,
     footerControls: customOnly ? [] : [
@@ -871,9 +902,12 @@ async function buildCustomEncounterDialog(monsters, party, initialMembers = []) 
       row.dataset.uuid = member.uuid;
       row.tabIndex = 0;
       row.setAttribute("role", "button");
-      row.setAttribute("aria-label", `${localize("OpenMonsterDetails")}: ${member.name}`);
+      row.setAttribute("aria-label", `${localize("OpenMonsterDetails")}: ${member.name} · ${creatureSourceLabel(member)}`);
       const copy = document.createElement("span");
-      copy.innerHTML = `<strong>${actorIdentity(member)}</strong><small>CR ${member.cr} · ${member.xp.toLocaleString()} XP each</small>`;
+      copy.innerHTML = `<strong>${actorIdentity(member)}</strong><small>CR ${member.cr} · AC ${member.ac ?? '?'} · ${member.hp ?? '?'} HP · ${member.xp.toLocaleString()} XP each</small><small>${foundry.utils.escapeHTML(creatureSourceLabel(member))}</small>`;
+      const adjust = document.createElement('button');
+      adjust.type='button';adjust.dataset.customAction='adjust-cr';adjust.dataset.customBuilderId=builderId;adjust.dataset.uuid=member.uuid;
+      adjust.textContent='Adjust CR';
       const controls = document.createElement("span");
       controls.className = "ml-stepper ml-encounters-custom-quantity";
       for (const [action, icon, label] of [["decrease", "fa-minus", "Remove one"], ["increase", "fa-plus", "Add one"]]) {
@@ -893,7 +927,7 @@ async function buildCustomEncounterDialog(monsters, party, initialMembers = []) 
           controls.append(count);
         }
       }
-      row.append(copy, controls);
+      row.append(copy, adjust, controls);
       renderedRoster.append(row);
     }
   };
@@ -931,16 +965,16 @@ async function buildCustomEncounterDialog(monsters, party, initialMembers = []) 
       row.dataset.uuid = monster.uuid;
       row.tabIndex = 0;
       row.setAttribute("role", "button");
-      row.setAttribute("aria-label", `${localize("OpenMonsterDetails")}: ${monster.name}`);
+      row.setAttribute("aria-label", `${localize("OpenMonsterDetails")}: ${monster.name} · ${creatureSourceLabel(monster)}`);
       const copy = document.createElement("span");
-      copy.innerHTML = `<strong>${actorIdentity(monster)}</strong><small>CR ${monster.cr} · AC ${monster.ac} · ${monster.hp} HP · ${foundry.utils.escapeHTML(monster.creatureType || localize("UnknownType"))}</small><small>${foundry.utils.escapeHTML(monster.sourceLabel ?? monster.packLabel ?? monster.sourceId)} · ${monster.xp.toLocaleString()} XP</small>`;
+      copy.innerHTML = `<strong>${actorIdentity(monster)}</strong><small>CR ${monster.cr} · AC ${monster.ac} · ${monster.hp} HP · ${foundry.utils.escapeHTML(monster.creatureType || localize("UnknownType"))}</small><small>${foundry.utils.escapeHTML(creatureSourceLabel(monster))} · ${monster.xp.toLocaleString()} XP</small>`;
       const add = document.createElement("button");
       add.type = "button";
       add.className = "ml-icon-button";
       add.dataset.customAction = "add";
       add.dataset.customBuilderId = builderId;
       add.dataset.uuid = monster.uuid;
-      add.title = `Add ${monster.name}`;
+      add.title = `Add ${monster.name} · ${creatureSourceLabel(monster)}`;
       add.setAttribute("aria-label", add.title);
       add.innerHTML = '<i class="fa-solid fa-plus"></i>';
       row.append(copy, add);
@@ -948,7 +982,7 @@ async function buildCustomEncounterDialog(monsters, party, initialMembers = []) 
     }
   };
 
-  const updateSelection = button => {
+  const updateSelection = async button => {
     if (button.dataset.customAction === "cycle-filter") {
       const state = facetState[button.dataset.customFilterGroup];
       const value = button.dataset.customFilterValue;
@@ -967,6 +1001,14 @@ async function buildCustomEncounterDialog(monsters, party, initialMembers = []) 
     const monster = monsters.find(candidate => candidate.uuid === button.dataset.uuid) ?? selected.get(button.dataset.uuid);
     if (!monster) return;
     const existing = selected.get(monster.uuid);
+    if (button.dataset.customAction === 'adjust-cr') {
+      return openNpcScaling(monster, adjusted => {
+        if (!customBuilderContexts.has(builderId) || selected.get(monster.uuid) !== existing) throw Error('The roster changed. Reopen the CR adjustment.');
+        selected.delete(monster.uuid);
+        selected.set(adjusted.uuid,{...existing,...adjusted});
+        renderRoster();
+      });
+    }
     if (button.dataset.customAction === "add" || button.dataset.customAction === "increase") {
       selected.set(monster.uuid, { ...monster, count: (existing?.count ?? 0) + 1 });
     } else if ((existing?.count ?? 0) <= 1) selected.delete(monster.uuid);
@@ -1010,7 +1052,8 @@ async function buildCustomEncounterDialog(monsters, party, initialMembers = []) 
     result = await waitForEncounterDialog({
       id: "morelord-encounters-custom",
       classes: ["ml-window", "ml-encounters-module", "ml-encounters-dialog"],
-      window: { title: localize("CustomTitle"), icon: "fa-solid fa-hydra" },
+      window: { title: localize("CustomTitle"), icon: "fa-solid fa-hydra", minimizable: true },
+      modal: false,
       position: { width: Math.max(900, Math.min(window.innerWidth - 100, 1200)), height: Math.max(600, Math.min(window.innerHeight - 80, 900)) },
       content,
       buttons: [
@@ -1034,7 +1077,7 @@ async function buildCustomEncounterDialog(monsters, party, initialMembers = []) 
 export function updateCustomEncounterFromButton(button) {
   const context = customBuilderContexts.get(button.dataset.customBuilderId);
   if (!context) throw new Error("That custom encounter is no longer available.");
-  context.updateSelection(button);
+  return context.updateSelection(button);
 }
 
 export function updateCustomEncounterFilter(input) {
@@ -1179,7 +1222,8 @@ async function choose(options, party, monsters) {
   const result = await waitForEncounterDialog({
     id: "morelord-encounters-generated",
     classes: ["ml-window", "ml-encounters-module", "ml-encounters-dialog"],
-    window: { title: localize("GeneratedTitle"), icon: "fa-solid fa-hydra" },
+    window: { title: localize("GeneratedTitle"), icon: "fa-solid fa-hydra", minimizable: true },
+    modal: false,
     position: { width: 900, height: Math.max(480, Math.min(window.innerHeight - 80, 900)) },
     content,
     buttons: [
@@ -1269,7 +1313,7 @@ function rosterContent(encounter, encounterStealthRoll = null) {
   const list = document.createElement("table");
   list.className = "ml-encounters-monsters";
   const listBody = document.createElement("tbody");
-  for (const member of encounter.members) {
+  for (const [memberIndex, member] of encounter.members.entries()) {
     const row = document.createElement("tr");
     row.className = "ml-encounters-monster";
     const linkCell = document.createElement("td");
@@ -1288,9 +1332,13 @@ function rosterContent(encounter, encounterStealthRoll = null) {
     linkCell.append(link);
     const detail = document.createElement("td");
     detail.className = "ml-encounters-monster-detail";
-    detail.textContent = `CR ${member.cr} · ${member.sourceLabel ?? member.packLabel ?? member.sourceId}`;
+    detail.textContent = `CR ${member.cr ?? '?'}${member.ac !== undefined ? ` · AC ${member.ac} · ${member.hp} HP` : ''} · ${creatureSourceLabel(member)}`;
     row.append(linkCell);
-    if (encounter.kind !== 'roster') row.append(detail);
+    if (encounter.kind !== 'roster' || member.cr !== undefined) row.append(detail);
+    const actions = document.createElement('td');
+    const adjust = document.createElement('button');
+    adjust.type='button';adjust.dataset.morelordAction='adjust-roster-npc';adjust.dataset.memberIndex=String(memberIndex);adjust.textContent='Adjust CR';
+    actions.append(adjust);row.append(actions);
     listBody.append(row);
   }
   list.append(listBody);
@@ -1324,10 +1372,10 @@ function rosterContent(encounter, encounterStealthRoll = null) {
     stealthResult.innerHTML = `<p><i class="fa-solid fa-eye-slash"></i> <strong>${localize("EncounterStealth")}: ${encounterStealthRoll.total}</strong> <span>(${actorIdentity(encounter.members.find(member => member.name === stealth.name) ?? stealth)}: ${stealth.modifier >= 0 ? "+" : ""}${stealth.modifier})</span></p>`;
     wrapper.append(stealthResult);
   }
-  if (!encounter.published && encounter.kind !== 'roster') {
+  if (Number.isFinite(encounter.totalXp)) {
     const total = document.createElement("strong");
     total.className = "ml-encounters-roster-total";
-    total.textContent = `${encounter.totalXp.toLocaleString()} total XP`;
+    total.textContent = `${encounter.difficulty ? `${formatDifficulty(encounter.difficulty)} · ` : ''}${encounter.totalXp.toLocaleString()} total XP`;
     wrapper.append(total);
   }
   content.append(wrapper);
@@ -1436,7 +1484,7 @@ export async function showRoster(encounter) {
     return await waitForEncounterDialog({
       id: "morelord-encounters-roster",
       classes: ["ml-window", "ml-encounters-module", "ml-encounters-dialog"],
-      window: { title: `${encounter.name} — ${localize(encounter.kind === "guided" ? "Situation" : "Roster")}`, icon: "fa-solid fa-hydra" },
+      window: { title: `${encounter.name} — ${localize(encounter.kind === "guided" ? "Situation" : "Roster")}`, icon: "fa-solid fa-hydra", minimizable: true },
       position: {
         width: Math.max(760, Math.min(window.innerWidth - 100, 960)),
         height: Math.max(600, Math.min(window.innerHeight - 80, 900))
@@ -1503,7 +1551,7 @@ export async function configureEncounter({ initial = null, title = null, initial
       }
       if (!configuration.sourceIds?.length || !configuration.partyUuids?.length) return null;
       const pool = await withEncounterProgress(localize("LoadingMonsters"),
-        () => catalogService.monsterPool(configuration.sourceIds));
+        () => catalogService.monsterPool(configuration.sourceIds, { includeNonHostile: configuration.encounterSource === 'custom' }));
       const monsters = pool.monsters;
       if (pool.warning) {
         ui.notifications.warn(pool.warning);

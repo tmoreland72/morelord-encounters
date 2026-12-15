@@ -57,7 +57,7 @@ test("Standard mode selects both complete SRD packs with consistent catalog labe
   }
 });
 
-test("omits empty, unreadable, and non-monster sources before accepting their SRD labels", async () => {
+test("omits empty, unreadable, and non-NPC sources but offers friendly NPCs for custom encounters", async () => {
   const makePack = (collection, entries) => ({
     collection, documentName: "Actor",
     metadata: { label: "Actors", packageName: "dnd5e", flags: { dnd5e: { sourceBook: "SRD 5.1" } } },
@@ -78,7 +78,7 @@ test("omits empty, unreadable, and non-monster sources before accepting their SR
   };
   try {
     const sources = await new Dnd5eMonsterSourceService().availableSources();
-    assert.deepEqual(sources.map(source => source.id), ["dnd5e.monsters"]);
+    assert.deepEqual(sources.flatMap(source => source.packIds ?? [source.packId]), ["friendly.actors", "dnd5e.monsters"]);
   } finally { delete globalThis.game; }
 });
 

@@ -1,5 +1,5 @@
 ---
-version: 0.5.0
+version: 0.6.0
 title: Player Guide
 description: Player participation and document access in Morelord Encounters.
 slug: morelord-encounters/player-guide

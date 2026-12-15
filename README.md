@@ -2,6 +2,8 @@
 
 The encounter builder refreshes Morelord Core account access before showing source books. Opening Encounters settings first is unnecessary; D&D 5e Configure Sources remains the primary filter and account access further limits the available books.
 
+Imported NPCs are available by source book, including adventure-only Actors such as Urban Ranger and Chaplain. The catalog retains same-name entries from selected sources, labeled World or Server beside their book/source text. Multiple world copies remain available at their own CRs. Custom encounters include friendly NPCs. See the [GM manual](docs/gm-manual.md#custom-encounters) for source restrictions and reference behavior.
+
 Final combat rosters offer **Place Monsters**, which uses native D&D 5e group placement, as Tidy Sheets’ **Place Members** does. It places the full roster quantities on the viewed scene. See the [GM manual](docs/gm-manual.md#saved-encounters) for requirements, cancellation, and repeated placement.
 
 In verified Dev1 as GM, close the builder and Encounters settings, then run `const { runSourceStartupTests } = await import('/modules/morelord-encounters/scripts/testing/source-startup.mjs'); await runSourceStartupTests();`. This shared-runner regression emulates cold access in memory, checks the first-open books against enabled account sources, and restores its overrides without changing source selections.
@@ -140,7 +142,7 @@ Encounter Stories uses a left-aligned **+ Create a Story** toolbar and top-right
 
 ## Release dependency
 
-This release requires Morelord Core 0.9.4 or newer. The Encounters button registers with Core's Morelord Tools control. Optional integrations remain optional.
+This release requires Morelord Core 0.11.0 or newer. The Encounters button registers with Core's Morelord Tools control. Optional integrations remain optional.
 
 Per-version release history lives in `release-notes/`. The packaged root `CHANGELOG.md` is the cumulative history. Foundry links to the GitHub Releases page through the manifest `changelog` URL. Use the module-local `/tmp/` directory for working files; it is ignored by Git and excluded from release packages.
 
@@ -168,3 +170,5 @@ Offline validation: Core 255/255 and Encounters 139/139 Node checks passed; the 
 Edit Saved Encounter provides name, plain-text GM Notes, starting creatures, and reinforcement cards. **Add Reinforcement** opens a separate definition form for saved encounter, arrival round, quantity, and optional Repeat settings. Only confirming that form adds a summary card; Edit Reinforcement reopens it, and Cancel leaves no placeholder. No objective or variant controls remain. Existing version-1 plan data is preserved internally for compatibility, including its last active roster and queue identities. Notes use the separate `gmNotes` key, preserving legacy published `notes` arrays. Save Changes updates the existing journal without replacing pages or ownership.
 
 Dev1 regression: run `verifyEncounterPlan` from `scripts/testing/encounter-plan.mjs` through Core `runInGameTests`. It verifies Notes save/reload/cancel/plain-text display, private saving, source-filtered creature editing, saved reinforcement selection, repeat controls, journal preservation, and Mass Combat loading without duplicates. Evidence is in `test/in-game-reports/2026-12-03-saved-encounter-editor.json`; reinforcement, Notes roster, and Mass Combat captures cover dark/light themes at 1000px and 560px. A disposable scene is viewed only in the automated browser and its original scene is restored.
+
+Development preview: **Adjust CR** in custom and final rosters opens immediate step-up/down stat comparisons. **Save Adjusted NPC** creates a private copy and updates the roster; save the encounter separately. See the [GM manual](docs/gm-manual.md#adjusting-npc-cr) for the scaling formula and limits.

@@ -30,29 +30,34 @@ export class Dnd5eMonsterCatalogService {
         creatureType:actor.system?.details?.type?.value??'',sourceLabel:actor.pack?'Saved compendium creature':'World Actor'};
     }));
   }
-  async monsterPool(sourceIds) {
-    const monsters = await this.monsters(sourceIds);
+  async monsterPool(sourceIds, options = {}) {
+    const monsters = await this.monsters(sourceIds, options);
     return { monsters, warning: monsters.length ? null : NO_ENABLED_MONSTERS_WARNING };
   }
 
-  async monsters(sourceIds) {
-    const monsters = await assembleMonsterPool({
-      sourceIds,
+  async monsters(sourceIds, { includeNonHostile = false } = {}) {
+    const sources = getCoreApi()?.sources;
+    const world = { collection: 'world', documentName: 'Actor', getIndex: async () => sources?.getWorldActorIndex?.() ?? [] };
+    const options = {
+      includeNonHostile,
       getPack: id => {
+        if (id === 'world') return world;
         const allowed = getCoreApi()?.sources?.getAllowedPack;
         if (typeof allowed === "function") return allowed(id);
         const pack = game.packs.get(id);
         return pack && isSystemPackEnabled(pack) ? pack : null;
       },
-      isEnabled: isSystemPackEnabled,
+      isEnabled: pack => pack === world || isSystemPackEnabled(pack),
       resolveBookLabel: resolveCoreBookLabel,
       packageLabelFor: pack => {
+        if (pack === world) return 'World Actors';
         const packageName = pack.metadata?.packageName ?? pack.metadata?.package ?? "";
         return game.modules?.get?.(packageName)?.title
           ?? (game.system?.id === packageName ? game.system.title : "")
           ?? game.i18n.localize(pack.metadata?.label ?? pack.title ?? pack.collection);
       }
-    });
+    };
+    const monsters = await assembleMonsterPool({ ...options, sourceIds });
     return monsters.filter(monster => isEncounterUuidAllowed(monster.uuid));
   }
 

@@ -322,6 +322,16 @@ async function resetRun(scene, state, combat) {
   }
 }
 
+export async function prepareSceneCombat(scene, combat) {
+  if (!game.user.isGM || !combatUsesScene(combat, scene)) throw Error('Choose the new combat on this scene.');
+  return locked(scene, async state => {
+    const previous = state.combatId && game.combats.get(state.combatId);
+    if (state.combatId !== combat.id) await resetRun(scene, state, previous);
+    state.combatId = combat.id;
+    await save(scene, state);
+  });
+}
+
 export async function synchronizeMobTurns(scene, intendedCombat = null) {
   return locked(scene, async state => {
     state.groupTurns = true;

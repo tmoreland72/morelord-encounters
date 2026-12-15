@@ -1,5 +1,17 @@
 # Morelord Encounters Changelog
 
+## 0.6.0
+
+### Features
+
+- Added **Adjust CR** to strengthen or weaken NPCs, preview adjusted statistics, and update encounter XP and difficulty.
+- Improved access to imported world NPCs, with source-book grouping and **World** or **Server** labels to distinguish duplicate creatures.
+
+### Fixes
+
+- Fixed source filtering for imported adventure creatures and server-source selections.
+- Fixed encounter windows preventing other windows from coming forward.
+
 ## 0.5.0
 
 ### Improvements
@@ -9,16 +21,17 @@
 - Remove objective and variant controls; preserve existing stored prototype data for compatibility.
 - Load saved reinforcements directly in Mass Combat with schedule previews, GM Notes, duplicate protection, and Configure Sources validation.
 - Reuse Core cards, number controls, details, and footers with readable wide and narrow layouts.
-
 - Show saved-roster creature cards in the encounter editor, including reinforcement previews and Actor-sheet actions.
 
 - Add Reinforcement opens a separate form; only confirmed definitions appear as summary cards with Edit and Remove actions. Cancel leaves no placeholder.
-
 - Preserve the combat-sort wrapper chain for every comparison, fixing the libWrapper conflict warning with Monk’s Combat Details while retaining reinforcement marker priority.
 
 - Mark saved encounter cards with a reinforcement-count badge when they contain reinforcement definitions.
-
 - Mass Combat Load Encounter schedules starting creatures as a round-one wave and saved reinforcements together, including older encounters without reinforcement plans. No separate starting-creature placement is required.
+
+### Compatibility
+
+- Requires Morelord Core 0.10.0 or later.
 
 ## 0.4.6
 
@@ -39,18 +52,17 @@
 ### Improvements
 
 - Source-access badges now use Core's shared enabled/muted tones. Removed the redundant party-heading width/stretch rule after live comparison confirmed identical rendering in both themes at normal and narrow widths.
-
 - Fixed source books missing on the first encounter-builder open until Encounters settings had been opened. The builder now refreshes Core account access before filtering sources.
 - Added **Place Monsters** to final combat rosters, using the same native D&D 5e group placement flow as Tidy Sheets’ **Place Members**, with the roster’s full quantities.
-
 - Mass Combat wave placeholders stay at the top of initiative without rolling. Enabled waves spawn at the beginning of eligible rounds and roll native creature-group initiative. **First Spawn Round** accepts positive values only and defaults to **1**. Legacy round-zero schedules migrate without deleting sources, deployed creatures, or counts.
 
 - Mass Combat provides shared number steppers and concise field helpers, hides empty wave schedules, selects waves through cards, and includes a footer Close button. Custom rosters use **Save Encounter**.
 - Optional **Show Group Attacks** appears after combat starts. **Attack Group** lists groups; **Attack Target** includes grouped and individual NPCs and PCs, preferring enemies by disposition. Attacks cycle across living targets before repeating instead of focusing one target until death.
-
 - Added **Pause Wave** / **Enable Wave** for the selected card, **Pause All Waves**, and **Enable All Waves**. Paused cards remain selectable and show a badge, dashed border, and muted quantities. Recorded arrival dice are reused after interrupted deployment.
 
 - Requires Morelord Core 0.9.4 or later. Update Core first, then refresh connected clients.
+
+### Compatibility
 
 ## 0.4.3
 
@@ -133,7 +145,6 @@
 ### Changed
 
 - The Morelord Encounters button moves from the Token controls into Morelord Tools. It keeps the hydra icon, stays available to the GM only, and still opens Configure Encounter.
-
 - Requires Morelord Core 0.6.0 or later. Install Core 0.6.0 before this update so the button is registered with Morelord Tools. If Core is older than 0.6.0, the button stays on the Token controls.
 
 ## 0.2.1
@@ -141,7 +152,6 @@
 ### Improvements
 
 - Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before this update; earlier Core releases do not include the required shared components.
-
 - Encounter result cards now consume Core's shared monster-card component. Quantity, portrait, CR/source, Regenerate, and Open Actor sheet behavior are preserved. Craftworks material sources use the same component with Open only.
 
 ## 0.2.0
@@ -169,10 +179,11 @@
 
 - Documentation opens the GM manual and player guide through Core.
 - Added a manifest changelog link and moved release history into `release-notes/`. Local working files belong in ignored `/tmp/`.
-
 - Release staging and generated ZIP files use module-local `/tmp/`; ZIP validation rejects working files and release-note sources.
 
 ## 0.1.15
+
+Expanded encounter stories and corrected Drakkenheim results.
 
 ### Improvements
 
@@ -181,7 +192,13 @@
 - Audit all 117 Drakkenheim results across eight tables. Restore Living Ruin and Hooded Lantern patrol descriptions and links, offer the four CR 5 Living Ruin elemental alternatives, and prevent text from bleeding between entries.
 - Match full creature names, restore official D&D/SRD and imported-adventure fallbacks, remove injected JavaScript text, and hide monster-drag instructions for intentionally creature-free encounters.
 
+### Compatibility and verification
+
+Foundry 14.368 remains the latest stable release and the verified build; supported minimum/maximum bounds are unchanged. Existing Dev1 regression records cover the previously implemented workflows on Foundry 14.368 / D&D5e 6.0.3. No new in-Foundry testing was run for this release at the user’s request.
+
 ## 0.1.14
+
+Updates to shared reporting and encounters workflows.
 
 ### Improvements
 
@@ -206,12 +223,15 @@
 - Reused Core's choice cards, grids, surfaces, form controls, dialog shell, and footer behavior; no new shared component or runtime dependency was needed.
 - Added domain tests and an opt-in Foundry workflow test using Core's shared runner. Updated the README, GM manual, and in-app documentation.
 
+### Compatibility and verification
+
+Supported minimum/maximum bounds are unchanged.
+
 ## 0.1.13
 
 ### Improvements
 
 - Updated Foundry verification metadata to the latest stable build, 14.367. Existing support minimums are unchanged.
-- Verified Foundry compatibility is explicitly recorded as 14.367; existing Foundry and system support minimums remain unchanged.
 - Release guidelines require checking the latest stable Foundry build and confirming the published Foundry listing.
 
 ## 0.1.12
@@ -219,11 +239,9 @@
 ### Improvements
 
 - Account management is in its own Morelord Account section above Monster Sources.
-
 - Settings use Core headers, section headings, cards, responsive settings rows, badges, and footers; duplicated local settings styling has been removed.
 
 - The read-only Encounters Settings page has a Core page footer with a Close action; content scrolls independently.
-
 - The party selector uses Core’s standard actor selection cards and shared eligibility: player-owned characters plus character members of the primary party. Unowned characters outside that party are excluded.
 
 ### Changed
@@ -246,6 +264,8 @@
 - Synchronize the release script with the canonical Core workflow.
 
 ## 0.1.10
+
+Save and reuse encounters, generate documented Drakkenheim rivals, and configure encounters through a clearer interface using shared Morelord Core components.
 
 ### Added
 
@@ -272,6 +292,8 @@
 
 ## 0.1.9
 
+Morelord Encounters 0.1.9 adds a flexible Custom encounter builder and corrects encounter difficulty calculations to use the published 2024 D&D encounter budgets.
+
 ### Added
 
 - Added Custom as the final encounter-type option, with a searchable monster browser and a live encounter roster.
@@ -293,6 +315,8 @@
 
 ## 0.1.8
 
+Morelord Encounters 0.1.8 adds official Drakkenheim encounter generation and refines the encounter-building workflow.
+
 ### Added
 
 - **Champion:** Added published Drakkenheim encounter tables for the Inner City, Outer City, Sewers, Crater Basin, Gates, Interactions, Queen's Park, and Special Outlaw Members.
@@ -312,6 +336,8 @@
 
 ## 0.1.7
 
+Morelord Encounters 0.1.7 adds an optional encounter Stealth roll and improves the final monster roster layout.
+
 ### Added
 
 - Added an optional Encounter Stealth roll using the lowest Stealth modifier among the encounter's creatures.
@@ -329,6 +355,8 @@
 
 ## 0.1.6
 
+Morelord Encounters 0.1.6 fixes duplicate source cards for products that install multiple identically labeled monster compendiums.
+
 ### Fixed
 
 - Consolidated enabled Actor compendiums from the same package when they share a generic label such as Bestiary, preventing Heliana's Guide to Monster Hunting from appearing twelve times.
@@ -341,6 +369,8 @@
 
 ## 0.1.5
 
+Morelord Encounters 0.1.5 corrects monster-source discovery so the encounter setup matches the D&D 5e compendium source configuration.
+
 ### Fixed
 
 - Collapsed repeated source-book aliases that resolve to the same compendium title, preventing sources such as Heliana's Guide to Monster Hunting from appearing numerous times.
@@ -352,6 +382,8 @@
 - Updated the product documentation for release 0.1.5.
 
 ## 0.1.4
+
+Morelord Encounters 0.1.4 expands monster variety, cleans up source discovery, rebalances difficulty, and streamlines encounter review.
 
 ### Improved
 
@@ -374,6 +406,8 @@
 
 ## 0.1.3
 
+Morelord Encounters 0.1.3 adopts the shared Morelord product interface and improves dialog behavior.
+
 ### Improved
 
 - Migrated settings, party selection, monster sources, controls, cards, accents, and application shells to Core-owned components and tokens.
@@ -388,6 +422,8 @@
 
 ## 0.1.2
 
+Morelord Encounters 0.1.2 simplifies encounter setup and fixes the new GM guidance window.
+
 ### Improvements
 
 - Removed terrain-based encounter generation and its setup option because inconsistent publisher habitat data produced results that did not reliably match the GM's selected environment.
@@ -399,6 +435,8 @@
 - Fixed the Learn More window failing to open because its Foundry `DialogV2` root content element contained a CSS attribute.
 
 ## 0.1.1
+
+Morelord Encounters 0.1.1 expands encounter variety across selected source books and adds habitat-aware creature generation.
 
 ### Added
 
@@ -421,6 +459,8 @@
 - Fixed equal-CR and equal-XP creatures from later compendiums being effectively unreachable during generation.
 
 ## 0.1.0
+
+Morelord Encounters introduces a standalone, entitlement-aware encounter builder for Foundry VTT and D&D 5e.
 
 ### Added
 

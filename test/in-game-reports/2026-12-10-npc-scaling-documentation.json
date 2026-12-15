@@ -1,0 +1,18 @@
+{
+  "deployment": "dbb49605-a11f-4e07-ba86-190ea4414d90",
+  "url": "https://morelordgaming.com/docs/morelord-encounters/gm-manual",
+  "status": 200,
+  "labels": {
+    "Adjusting NPC CR": true,
+    "Step Down CR": true,
+    "Step Up CR": true,
+    "Reset Preview": true,
+    "Save Adjusted NPC": true,
+    "Target CR": true,
+    "Development preview": true,
+    "0.5.0": true
+  },
+  "healthStatus": 200,
+  "privateAuthStatus": 404,
+  "ok": true
+}

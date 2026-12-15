@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Dnd5eMonsterSourceService } from '../../scripts/services/dnd5e-monster-source-service.mjs';
+import { Dnd5eMonsterCatalogService } from '../../scripts/services/dnd5e-monster-catalog-service.mjs';
+import { buildCustomEncounter } from '../../scripts/domain/encounter-generator.mjs';
+import { creatureSourceLabel } from '../../scripts/apps/encounter-creature-card.mjs';
+import { isEncounterUuidAllowed } from '../../scripts/services/system-pack-access.mjs';
+import { getWorldActorIndex, isWorldActorSourceAllowed, actorSourceName } from '../../../morelord-core/scripts/services/world-actor-sources.js';
+
+test('world and server copies retain their own UUIDs and CRs within the selected sources', async () => {
+  const previous={game:globalThis.game,MorelordCore:globalThis.MorelordCore};
+  let enabled=true;
+  const makeActor=(id,name,cr,disposition=-1)=>({uuid:`Actor.${id}`,type:'npc',system:{details:{cr,type:{value:'humanoid'}},attributes:{hp:{max:45},ac:{value:15}},source:{book:'Dungeons of Drakkenheim'}},prototypeToken:{disposition},toObject(){return {_id:id,name,type:this.type,system:this.system,prototypeToken:this.prototypeToken};}});
+  const low=makeActor('low','Urban Ranger',3);
+  const high=makeActor('high','Urban Ranger',5);
+  const chaplain=makeActor('chaplain','Chaplain',6,1);
+  const uncredited=makeActor('uncredited','Homebrew Creature',1);
+  uncredited.system.source.book='';
+  const pack={collection:'drakkenheim-core.actors',documentName:'Actor',metadata:{packageName:'drakkenheim-core',label:'Actors'},getIndex:async()=>[{...low.toObject(),_id:'pack-ranger',system:{...low.system,details:{cr:9,type:{value:'humanoid'}}}}]};
+  const actors=[low,high,chaplain,uncredited];actors.get=id=>actors.find(actor=>actor.uuid===`Actor.${id}`);
+  globalThis.game={system:{id:'dnd5e'},settings:{get:()=>({[pack.collection]:enabled})},packs:{[Symbol.iterator]:()=>[pack].values(),get:id=>id===pack.collection?pack:null},actors,modules:new Map([['drakkenheim-core',{title:'Dungeons of Drakkenheim',flags:{dnd5e:{sourceBooks:{DoD:'Dungeons of Drakkenheim'}}}}]]),i18n:{localize:value=>value}};
+  globalThis.MorelordCore={sources:{getWorldActorIndex,isWorldActorSourceAllowed,actorSourceName,resolveBookLabel:({book})=>book||'Dungeons of Drakkenheim'}};
+  try {
+    const sources=await new Dnd5eMonsterSourceService().availableSources();
+    const world=sources.find(row=>row.packId==='world'&&row.book==='Dungeons of Drakkenheim');
+    assert.equal(world.label,'Dungeons of Drakkenheim');
+    const allWorld=sources.find(row=>row.id==='world');
+    assert.equal(allWorld.label,'World Actors');
+    assert.equal(sources.find(row=>row.id==='world::').label,'World Actors (No Source Book)');
+    const catalog=new Dnd5eMonsterCatalogService();
+    const custom=await catalog.monsters([pack.collection,world.id],{includeNonHostile:true});
+    assert.deepEqual(custom.map(actor=>actor.uuid),['Compendium.drakkenheim-core.actors.pack-ranger','Actor.low','Actor.high','Actor.chaplain']);
+    const copies=custom.filter(actor=>actor.name==='Urban Ranger');
+    assert.deepEqual(copies.map(actor=>actor.cr),[9,3,5]);
+    assert.deepEqual(copies.map(creatureSourceLabel),['Server · Dungeons of Drakkenheim','World · Dungeons of Drakkenheim','World · Dungeons of Drakkenheim']);
+    const roster=buildCustomEncounter(copies.map(actor=>({...actor,count:1})),[{level:5}]);
+    assert.deepEqual(roster.members.map(actor=>actor.uuid),copies.map(actor=>actor.uuid));
+    const overlapping=await catalog.monsters([pack.collection,world.id,allWorld.id],{includeNonHostile:true});
+    assert.equal(overlapping.length,5);
+    assert.equal(new Set(overlapping.map(actor=>actor.uuid)).size,5);
+    assert.deepEqual((await catalog.monsters([pack.collection],{includeNonHostile:true})).map(actor=>actor.uuid),['Compendium.drakkenheim-core.actors.pack-ranger']);
+    assert.deepEqual((await catalog.monsters([world.id])).map(actor=>actor.uuid),['Actor.low','Actor.high']);
+    assert.deepEqual((await catalog.monsters([allWorld.id],{includeNonHostile:true})).map(actor=>actor.uuid),['Actor.low','Actor.high','Actor.chaplain','Actor.uncredited']);
+    assert.deepEqual((await catalog.monsters(['world::'],{includeNonHostile:true})).map(actor=>actor.uuid),['Actor.uncredited']);
+    assert.equal(actors.length,4);
+    enabled=false;
+    assert.deepEqual(await catalog.monsters([pack.collection,world.id],{includeNonHostile:true}),[]);
+    assert.deepEqual((await catalog.monsters([allWorld.id],{includeNonHostile:true})).map(actor=>actor.uuid),['Actor.uncredited']);
+    assert.equal(isEncounterUuidAllowed(high.uuid),false);
+  }finally{Object.assign(globalThis,previous);}
+});

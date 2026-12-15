@@ -31,6 +31,9 @@ export function isSystemPackEnabled(pack) {
 
 /** Compendium UUIDs follow Core's pack rule. Other UUIDs stay allowed. */
 export function isEncounterUuidAllowed(uuid) {
+  const actorId = String(uuid ?? '').match(/^Actor\.([^.]+)$/)?.[1];
+  const actor = actorId ? globalThis.game?.actors?.get?.(actorId) : null;
+  if (actor && coreSources()?.isWorldActorSourceAllowed?.(actor) === false) return false;
   const allowed = coreSources()?.isUuidAllowed;
   if (typeof allowed === "function") return allowed(uuid) !== false;
   const packId = packIdFromCompendiumUuid(uuid);

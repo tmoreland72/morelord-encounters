@@ -1,6 +1,5 @@
 import { MODULE_ID } from "../domain/constants.mjs";
-import { resolveCoreBookLabel } from "../core/core-api.mjs";
-import { isEncounterMonster } from "./encounter-monster-pool.mjs";
+import { getCoreApi, resolveCoreBookLabel } from "../core/core-api.mjs";
 import { allowedActorPacks } from "./system-pack-access.mjs";
 
 export class Dnd5eMonsterSourceService {
@@ -9,7 +8,17 @@ export class Dnd5eMonsterSourceService {
       .filter(pack => pack?.documentName === "Actor")
       .map(pack => [pack.collection, pack])).values()];
     const groups = await Promise.all(packs.map(pack => this.#sources(pack)));
-    return this.#consolidateCompendiums([...new Map(groups.flat().map(source => [source.id, source])).values()])
+    const worldIndex = getCoreApi()?.sources?.getWorldActorIndex?.() ?? [];
+    const worldSources = [...new Set(worldIndex.map(actor => String(actor.system?.source?.book ?? '').trim()))].map(book => ({
+      id: `world::${encodeURIComponent(book)}`, packId: 'world', book,
+      label: book ? resolveCoreBookLabel({ book }) || book : 'World Actors (No Source Book)',
+      packLabel: 'Imported Actors', packageName: '', img: ''
+    }));
+    if (worldIndex.length) worldSources.push({
+      id: 'world', packId: 'world', book: '', label: 'World Actors',
+      packLabel: 'All World NPCs', packageName: '', img: ''
+    });
+    return this.#consolidateCompendiums([...new Map([...groups.flat(), ...worldSources].map(source => [source.id, source])).values()])
       .sort((left, right) => left.label.localeCompare(right.label));
   }
 
@@ -46,7 +55,7 @@ export class Dnd5eMonsterSourceService {
     try {
       index = (await pack.getIndex({ fields: [
         "type", "system.source.book", "system.details.type.value", "prototypeToken.disposition"
-      ] })).filter(isEncounterMonster);
+      ] })).filter(entry => entry.type === 'npc');
     } catch (error) {
       console.warn(`${MODULE_ID} | Could not inspect encounter monsters`, pack.collection, error);
       return [];

@@ -1,0 +1,17 @@
+<section class="ml-app ml-app-shell ml-stack">
+  <div class="ml-page-body ml-stack" data-gap="3">
+    <header class="ml-section-heading"><h2>{{name}}</h2></header>
+    <label class="ml-setting-row"><span>Target CR</span><span class="ml-stepper">
+      <button type="button" class="ml-icon-button" data-action="cr-down" aria-label="Step Down CR" title="Step Down CR"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+      <input type="text" value="{{target}}" aria-label="Target CR" aria-live="polite" readonly>
+      <button type="button" class="ml-icon-button" data-action="cr-up" aria-label="Step Up CR" title="Step Up CR"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+    </span></label>
+    <div class="ml-actions"><button type="button" data-action="cr-reset">Reset Preview</button></div>
+    <aside class="ml-callout" data-tone="warning">Estimated CR. Review spells, special abilities, effects, and descriptive text before play.{{#if large}} Large adjustments are less reliable.{{/if}}</aside>
+    <div class="ml-horizontal-scroll" role="region" aria-label="NPC stat changes" tabindex="0"><table class="ml-table">
+      <thead><tr><th scope="col">Statistic</th><th scope="col">Original</th><th scope="col">Adjusted</th></tr></thead>
+      <tbody>{{#each rows}}<tr><th scope="row" title="{{label}}">{{label}}</th><td title="{{before}}">{{before}}</td><td title="{{after}}">{{#if changed}}<strong>{{after}}</strong>{{else}}{{after}}{{/if}}</td></tr>{{/each}}</tbody>
+    </table></div>
+  </div>
+  <footer class="ml-form-footer ml-page-footer"><button type="button" data-action="cr-cancel">Cancel</button><button type="button" class="ml-button" data-tone="accent" data-action="cr-save">Save Adjusted NPC</button></footer>
+</section>

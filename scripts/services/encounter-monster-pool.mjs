@@ -86,9 +86,9 @@ function selectionsFor(sourceIds) {
  * Actors from the requested packs only. `isEnabled` is dnd5e Configure Sources
  * (Core's helper when present). Packs that fail it are not indexed and nothing
  * is substituted. References to another pack are skipped; full stat blocks
- * stay, including 2014 copies stored in a selected compendium.
+ * stay in their selected source container.
  */
-export async function assembleMonsterPool({ sourceIds, getPack, isEnabled, resolveBookLabel, packageLabelFor }) {
+export async function assembleMonsterPool({ sourceIds, getPack, isEnabled, resolveBookLabel, packageLabelFor, includeNonHostile = false }) {
   const selections = selectionsFor(sourceIds);
   const packs = [...selections.keys()].map(id => getPack(id)).filter(pack => pack && isEnabled(pack));
   const groups = await Promise.all(packs.map(async pack => {
@@ -96,20 +96,20 @@ export async function assembleMonsterPool({ sourceIds, getPack, isEnabled, resol
     const packageLabel = packageLabelFor(pack);
     const packageName = pack.metadata?.packageName ?? pack.metadata?.package ?? "";
     const selectedBooks = selections.get(pack.collection) ?? new Set([null]);
-    return index.filter(isEncounterMonster).filter(entry => !isExternalMonsterReference(entry, pack.collection)).filter(entry => {
+    return index.filter(entry => includeNonHostile ? entry.type === 'npc' : isEncounterMonster(entry)).filter(entry => !isExternalMonsterReference(entry, pack.collection)).filter(entry => {
       if (selectedBooks.has(null)) return true;
       return selectedBooks.has(String(entry.system?.source?.book ?? "").trim());
     }).map(entry => {
       const book = entry.system?.source?.book;
       let sourceBook = resolveBookLabel({ book, pack });
       const officialPackages = new Set(["dnd5e", "dnd-players-handbook", "dnd-dungeon-masters-guide", "dnd-monster-manual"]);
-      if (/player.?s handbook|dungeon master.?s guide|monster manual/i.test(sourceBook) && !officialPackages.has(packageName)) {
+      if (pack.collection !== 'world' && /player.?s handbook|dungeon master.?s guide|monster manual/i.test(sourceBook) && !officialPackages.has(packageName)) {
         sourceBook = packageLabel || sourceBook;
       }
-      sourceBook = displaySourceLabel(sourceBook, pack, packageLabel);
+      if (pack.collection !== 'world') sourceBook = displaySourceLabel(sourceBook, pack, packageLabel);
       const monster = {
         id: entry._id,
-        uuid: `Compendium.${pack.collection}.${entry._id}`,
+        uuid: pack.collection === 'world' ? entry.uuid : `Compendium.${pack.collection}.${entry._id}`,
         name: entry.name,
         features: featureList(entry),
         img: entry.img,

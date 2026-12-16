@@ -1,5 +1,15 @@
 # Morelord Encounters Changelog
 
+## 0.6.1
+
+### Features
+
+- Game Master 0.7.2 can now list published Drakkenheim locations and roll an encounter from the selected table on Scene Play.
+
+### Fixes
+
+- Drakkenheim encounter lookups respect Configure Sources for tables, monsters and linked documents. Creature fallback uses SRD 5.2.
+
 ## 0.6.0
 
 ### Features

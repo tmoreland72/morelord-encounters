@@ -57,6 +57,8 @@ await game.modules.get("morelord-encounters").api.open();
 
 At the top, choose **Combat Encounters** for the established roster, published-table, and saved-encounter workflows. Choose **Guide Me Encounters** to create a non-combat scene from a few questions, including when you have not decided where it happens. Switching between these choices retains the selections on the current setup page.
 
+In Game Master Scenes, choose **Drakkenheim Encounter** and set **Drakkenheim Location** to a published table. The first available table is the default. **Play** rolls that table and opens the roster. Champion access, active `drakkenheim-core` and `drakkenheim-monsters` modules, and tables and monsters allowed by Configure Sources are required.
+
 Choose **Random Encounters** to generate six encounter suggestions, **Custom Encounters** to assemble a roster in the monster browser, **Drakkenheim Encounters** when that published content is available, or **Saved Encounters** to reuse a saved roster. Encounter Settings, Verify Party, and Encounter Source each appear in a Core section card, following Morelord Downtime's layout. Encounter type appears in the left column; difficulty appears on the right for Random Encounters.
 
 For Random Encounters, choose the desired difficulty:

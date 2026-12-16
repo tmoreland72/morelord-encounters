@@ -1,4 +1,4 @@
-import { isSystemPackEnabled } from "./system-pack-access.mjs";
+import { isSystemPackEnabled, isEncounterUuidAllowed } from "./system-pack-access.mjs";
 
 const CORE_MODULE_ID = "drakkenheim-core";
 const MONSTERS_MODULE_ID = "drakkenheim-monsters";
@@ -96,7 +96,7 @@ async function resolveUuidNames(text, fallbackName) {
   const references = [...resolvedText.matchAll(/@(UUID|Compendium)\[([^\]]+)](?:\{([^}]+)})?/g)];
   for (const match of references) {
     const uuid = match[1] === "Compendium" ? `Compendium.${match[2]}` : match[2];
-    const document = match[3] ? null : await fromUuid(uuid);
+    const document = match[3] || !isEncounterUuidAllowed(uuid) ? null : await fromUuid(uuid);
     const name = match[3] || document?.name || await fallbackName?.(uuid) || "Unknown reference";
     resolvedText = resolvedText.replaceAll(match[0], name);
   }
@@ -202,8 +202,10 @@ export class DrakkenheimEncounterService {
       && CHAMPION_TIERS.has(this.coreAccess?.tier)
       && game.modules.get(CORE_MODULE_ID)?.active
       && game.modules.get(MONSTERS_MODULE_ID)?.active
-      && game.packs.get(TABLE_PACK_ID)
-      && game.packs.get(PRIMARY_ACTOR_PACK_ID));
+      && [TABLE_PACK_ID, PRIMARY_ACTOR_PACK_ID].every(id => {
+        const pack = game.packs.get(id);
+        return pack && isSystemPackEnabled(pack);
+      }));
   }
 
   async availableTables() {
@@ -284,7 +286,6 @@ export class DrakkenheimEncounterService {
     }
 
     await addPack(game.packs.get("dnd5e.actors24"), { bucket: "srd-5.2" });
-    await addPack(game.packs.get("dnd5e.monsters"), { bucket: "srd-5.1" });
     const primary = catalogs.find(catalog => catalog.bucket === "all");
     const primaryBySignature = new Map();
     for (const entry of primary?.index ?? []) {
@@ -438,7 +439,7 @@ export class DrakkenheimEncounterService {
       });
       if (normalize(encounterTitle) === "rival adventurers" && await this.#addRivalParty(state, audit)) continue;
       const uuid = resultUuid(data);
-      const referenced = uuid ? await fromUuid(uuid) : null;
+      const referenced = uuid && isEncounterUuidAllowed(uuid) ? await fromUuid(uuid) : null;
       const linkedUuids = inlineUuids(referenceText);
       const memberCountBeforeResult = state.members.length;
       state.diagnostics.push({
@@ -459,12 +460,13 @@ export class DrakkenheimEncounterService {
       }
       if (referenced?.documentName === "Actor") {
         await this.#addActor(referenced.name, referenceText, state, referenced);
-      } else if (uuid && !referenced) {
+      } else if (uuid && isEncounterUuidAllowed(uuid) && !referenced) {
         const name = await this.#embeddedActorName(uuid);
         if (name) await this.#addActor(name, referenceText, state);
       }
       for (const linkedUuid of linkedUuids) {
         if (linkedUuid === uuid) continue;
+        if (!isEncounterUuidAllowed(linkedUuid)) continue;
         const linked = await fromUuid(linkedUuid);
         if (linked?.documentName === "RollTable") await this.#drawTable(linked, state, depth + 1, audit);
         else if (linked?.documentName === "Actor") await this.#addActor(linked.name, referenceText, state, linked);
@@ -516,7 +518,7 @@ export class DrakkenheimEncounterService {
     if (!this.embeddedActorNames) {
       this.embeddedActorNames = new Map();
       const adventurePack = game.packs.get(ADVENTURE_PACK_ID);
-      if (adventurePack) {
+      if (adventurePack && isSystemPackEnabled(adventurePack)) {
         for (const adventure of await adventurePack.getDocuments()) {
           for (const actor of adventure.toObject().actors ?? []) {
             if (actor._id && actor.name) this.embeddedActorNames.set(actor._id, actor.name);
@@ -565,12 +567,12 @@ export class DrakkenheimEncounterService {
     for (const journal of game.journal ?? []) addJournal(journal);
 
     const journalPack = game.packs.get(JOURNAL_PACK_ID);
-    if (journalPack) {
+    if (journalPack && isSystemPackEnabled(journalPack)) {
       for (const journal of await journalPack.getDocuments()) addJournal(journal);
     }
 
     const adventurePack = game.packs.get(ADVENTURE_PACK_ID);
-    if (adventurePack) {
+    if (adventurePack && isSystemPackEnabled(adventurePack)) {
       for (const adventure of await adventurePack.getDocuments()) {
         const data = adventure.toObject();
         for (const journal of data.journal ?? []) {
@@ -656,6 +658,7 @@ export class DrakkenheimEncounterService {
     const firstMember = state.members.length;
     // Keep repeated references: two rivals may use the same stat block.
     for (const match of section.content.matchAll(/@UUID\[([^\]]+)](?:\{([^}]+)})?/g)) {
+      if (!isEncounterUuidAllowed(match[1])) continue;
       const actor = await fromUuid(match[1]);
       const name = actor?.documentName === "Actor" ? actor.name : await this.#embeddedActorName(match[1]);
       if (!name) continue;

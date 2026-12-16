@@ -28,13 +28,20 @@ export async function openSceneEncounter(id) {
   throw Error('Mass Combat did not finish opening.');
 }
 
+async function drakkenheimService() {
+  const {CoreAccessService} = await import('./core-access-service.mjs');
+  const {DrakkenheimEncounterService} = await import('./drakkenheim-encounter-service.mjs');
+  return new DrakkenheimEncounterService({coreAccess: new CoreAccessService()});
+}
+
 export async function sceneEncounterOptions(){
   const {ENCOUNTER_ARCHETYPES}=await import('../domain/encounter-generator.mjs');
   const {encounterDifficultyChoices}=await import('../domain/encounter-configuration.mjs');
-  return {difficulties:encounterDifficultyChoices(),types:ENCOUNTER_ARCHETYPES.map(({id,name})=>({id,name}))};
+  const drakkenheimTables = await (await drakkenheimService()).availableTables();
+  return {drakkenheimTables,difficulties:encounterDifficultyChoices(),types:ENCOUNTER_ARCHETYPES.map(({id,name})=>({id,name}))};
 }
 
-export async function prepareSceneEncounter({mode='saved',id,difficulty='medium',type='random',partyUuids=[]}={}){
+export async function prepareSceneEncounter({mode='saved',id,drakkenheimTableId,difficulty='medium',type='random',partyUuids=[]}={}){
   if(!game.user.isGM)throw Error('Only GMs can prepare encounters.');
   const {isEncounterUuidAllowed}=await import('./system-pack-access.mjs');
   if(mode==='saved'){
@@ -43,7 +50,14 @@ export async function prepareSceneEncounter({mode='saved',id,difficulty='medium'
     if(saved.encounter.members?.some(member=>!isEncounterUuidAllowed(member.uuid)))throw Error('A saved encounter creature is excluded by Configure Sources.');
     return {...saved.encounter,savedEncounterId:saved.id,partyUuids};
   }
-  if(mode!=='random')throw Error('Choose a saved or random encounter.');
+  if (mode === 'drakkenheim') {
+    const service = await drakkenheimService();
+    if (!service.isAvailable) throw Error('Drakkenheim Encounter requires Champion access and both official Drakkenheim modules with tables and monsters enabled in Configure Sources.');
+    const tables = await service.availableTables();
+    if (!tables.some(table => table.id === drakkenheimTableId)) throw Error('Choose an available Drakkenheim location in the Scene.');
+    return {...await service.roll(drakkenheimTableId), partyUuids};
+  }
+  if(mode!=='random')throw Error('Choose an available encounter mode.');
   const {getDefaultEncounterConfiguration,getLastEncounterSources}=await import('../core/settings.mjs');
   const {CoreAccessService}=await import('./core-access-service.mjs');
   const {Dnd5eMonsterSourceService}=await import('./dnd5e-monster-source-service.mjs');

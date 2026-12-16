@@ -147,8 +147,8 @@ test("rolls quantities privately and prefers the Monsters of Drakkenheim Actor",
 test("falls back by name and confirmed alias to SRD without guessing from unrelated stats", async () => {
   const service = installGlobals();
   const outsider = { _id: "outsider", name: "Ratling Warrior", type: "npc", system: { details: { cr: 20 } } };
-  game.packs.set("dnd5e.monsters", {
-    collection: "dnd5e.monsters", documentName: "Actor", getIndex: async () => [outsider]
+  game.packs.set("dnd5e.actors24", {
+    collection: "dnd5e.actors24", documentName: "Actor", getIndex: async () => [outsider]
   });
   const catalogs = await service.actorCatalog();
   assert.equal((await service.preferredActor("Ratling Warrior", catalogs)).name, "Ratling Warrior");
@@ -160,16 +160,16 @@ test("falls back by name and confirmed alias to SRD without guessing from unrela
     results: [{ toObject: () => ({ type: "text", description: "@UUID[Actor.outsider]{Ratling Warrior}", range: [1, 1] }) }]
   });
   const encounter = await service.roll("inner-city");
-  assert.equal(encounter.members[0].sourceId, "dnd5e.monsters");
+  assert.equal(encounter.members[0].sourceId, "dnd5e.actors24");
   assert.ok(!encounter.notes.some(note => note.title === "Unresolved creature"));
 });
 
-test("Manticore prefers the official Monster Manual, then SRD 5.2, then SRD 5.1", async () => {
+test("Manticore prefers the official Monster Manual, then SRD 5.2", async () => {
   const service = installGlobals();
   for (const id of ["dnd5e.monsters", "dnd5e.actors24", "dnd-monster-manual.actors", "unrelated.monsters"]) {
     game.packs.set(id, { collection: id, documentName: "Actor", getIndex: async () => [{ _id: "manticore", name: "Manticore", type: "npc", system: {} }] });
   }
-  for (const id of ["dnd-monster-manual.actors", "dnd5e.actors24", "dnd5e.monsters"]) {
+  for (const id of ["dnd-monster-manual.actors", "dnd5e.actors24"]) {
     assert.equal((await service.preferredActor("Manticore", await service.actorCatalog())).sourceId, id);
     game.packs.delete(id);
   }
@@ -178,9 +178,9 @@ test("Manticore prefers the official Monster Manual, then SRD 5.2, then SRD 5.1"
 
 test("a system pack disabled in Configure Sources is not a Drakkenheim fallback", async () => {
   const service = installGlobals();
-  game.modules.get("morelord-core").api.sources.isSourceAllowed = pack => pack.collection !== "dnd5e.monsters";
-  game.packs.set("dnd5e.monsters", {
-    collection: "dnd5e.monsters",
+  game.modules.get("morelord-core").api.sources.isSourceAllowed = pack => pack.collection !== "dnd5e.actors24";
+  game.packs.set("dnd5e.actors24", {
+    collection: "dnd5e.actors24",
     documentName: "Actor",
     getIndex: async () => [{ _id: "manticore", name: "Manticore", type: "npc", system: {} }]
   });
@@ -190,8 +190,8 @@ test("a system pack disabled in Configure Sources is not a Drakkenheim fallback"
 test("an unreadable core compendium does not prevent SRD fallback", async () => {
   const service = installGlobals();
   game.packs.set('dnd-monster-manual.actors', {collection:'dnd-monster-manual.actors',documentName:'Actor',getIndex:async()=>{throw Error('unavailable');}});
-  game.packs.set('dnd5e.monsters', {collection:'dnd5e.monsters',documentName:'Actor',getIndex:async()=>[{_id:'manticore',name:'Manticore',type:'npc',system:{}}]});
-  assert.equal((await service.preferredActor('Manticore',await service.actorCatalog())).sourceId,'dnd5e.monsters');
+  game.packs.set('dnd5e.actors24', {collection:'dnd5e.actors24',documentName:'Actor',getIndex:async()=>[{_id:'manticore',name:'Manticore',type:'npc',system:{}}]});
+  assert.equal((await service.preferredActor('Manticore',await service.actorCatalog())).sourceId,'dnd5e.actors24');
 });
 
 test("explicit MoD replacements win over old actors and inferred stat matches", async () => {
@@ -233,4 +233,28 @@ test("translates uniquely matching Dungeons of Drakkenheim actor names to Monste
   const actor = await service.preferredActor("Grotesque Gargant", await service.actorCatalog());
   assert.equal(actor.name, "Grotesque Gargantuan");
   assert.equal(actor.uuid, "Compendium.drakkenheim-monsters.monsters.Actor.gargantuan");
+});
+
+test("Scene options and Play share the published tables, access checks and source filters", async () => {
+  installGlobals();
+  const {sceneEncounterOptions,prepareSceneEncounter}=await import("../../scripts/services/scene-encounter-integration.mjs");
+  const core=game.modules.get("morelord-core").api;
+  const request={mode:"drakkenheim",drakkenheimTableId:"inner-city",partyUuids:["Actor.hero"]};
+  assert.deepEqual((await sceneEncounterOptions()).drakkenheimTables,[]);
+  core.getTier=()=>"champion";
+  assert.deepEqual((await sceneEncounterOptions()).drakkenheimTables.map(table=>table.id),["inner-city","sewers","gates"]);
+  const result=await prepareSceneEncounter(request);
+  assert.equal(result.published,true);
+  assert.equal(result.members[0].name,"Haze Husk");
+  assert.deepEqual(result.partyUuids,request.partyUuids);
+  await assert.rejects(prepareSceneEncounter({...request,drakkenheimTableId:"irrelevant"}),/location/);
+  for(const excluded of ["drakkenheim-core.tables","drakkenheim-monsters.monsters"]){
+    core.sources.isSourceAllowed=pack=>pack.collection!==excluded;
+    assert.deepEqual((await sceneEncounterOptions()).drakkenheimTables,[]);
+    await assert.rejects(prepareSceneEncounter(request),/Configure Sources/);
+  }
+  core.sources.isSourceAllowed=()=>true;
+  game.modules.get("drakkenheim-core").active=false;
+  assert.deepEqual((await sceneEncounterOptions()).drakkenheimTables,[]);
+  await assert.rejects(prepareSceneEncounter(request),/Drakkenheim/);
 });
